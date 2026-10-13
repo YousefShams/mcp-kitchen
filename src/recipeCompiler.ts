@@ -1,0 +1,95 @@
+import { RECIPE_EFFECT, RECIPE_EFFECT_OP, parseRecipeFile, recipeValidationMessage, type CompileResult, type Recipe, type RecipeObject, type RecipeProgram, type RecipeStep, type CompiledRecipeStep } from './types.ts';
+
+/**
+ * Recipe compile: validate JSON, plan each step's before/after worlds,
+ * and apply declared effects. SVG strings are accepted as-is (no allowlist or normalization).
+ */
+
+/** Public entry: parse unknown JSON into a program or return a failure message. */
+export function compileRecipe(candidate: unknown): CompileResult {
+  const parsed = parseRecipeFile(candidate);
+  if (!parsed.success) {
+    return { ok: false, failure: { message: recipeValidationMessage(parsed.issues) } };
+  }
+  try {
+    return { ok: true, program: buildRecipeProgram(parsed.output) };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Invalid recipe';
+    return { ok: false, failure: { message } };
+  }
+}
+
+function getRecipeObject(world: RecipeObject[], id: unknown): RecipeObject {
+  const object = world.find(candidate => candidate.id === id);
+  if (!object) throw new Error(`Unknown object: ${String(id)}`);
+  return object;
+}
+
+function applyMove(world: RecipeObject[], effect: Record<string, unknown>): void {
+  const object = getRecipeObject(world, effect[RECIPE_EFFECT.object]);
+  const container = getRecipeObject(world, effect[RECIPE_EFFECT.container]);
+  object.location = container.id;
+}
+
+function applyChange(world: RecipeObject[], effect: Record<string, unknown>): void {
+  const object = getRecipeObject(world, effect[RECIPE_EFFECT.object]);
+  Object.assign(object, structuredClone(effect[RECIPE_EFFECT.values]));
+}
+
+function applyMerge(world: RecipeObject[], effect: Record<string, unknown>): void {
+  const objects = effect[RECIPE_EFFECT.objects] as unknown[];
+  const output = effect[RECIPE_EFFECT.output];
+  const inputs = objects.map(id => getRecipeObject(world, id));
+  const remaining = world.filter(object => !objects.includes(object.id));
+  const merged = structuredClone(output) as RecipeObject;
+  if (inputs[0]?.location) merged.location = inputs[0].location;
+  const next = [...remaining.filter(object => object.id !== merged.id), merged];
+  world.splice(0, world.length, ...next);
+}
+
+/** Runs a step's effect list on a cloned world, in order. */
+function applyRecipeEffects(before: RecipeObject[], effects: RecipeStep['effects']): RecipeObject[] {
+  const world = structuredClone(before);
+  for (const effect of effects) {
+    switch (effect.op) {
+      case RECIPE_EFFECT_OP.move:
+        applyMove(world, effect);
+        break;
+      case RECIPE_EFFECT_OP.change:
+        applyChange(world, effect);
+        break;
+      case RECIPE_EFFECT_OP.merge:
+        applyMerge(world, effect);
+        break;
+    }
+  }
+  return world;
+}
+
+function buildRecipeProgram(file: Recipe): RecipeProgram {
+  const objects = file.objects.map(object => ({ ...object }));
+
+  const recipe: Recipe = {
+    title: file.title,
+    objects,
+    steps: [],
+  };
+
+  let world = structuredClone(objects);
+  const steps: CompiledRecipeStep[] = [];
+
+  for (const step of file.steps) {
+    const recipeStep: RecipeStep = {
+      label: step.label,
+      hint: step.hint,
+      interaction: step.interaction,
+      effects: step.effects,
+    };
+    const after = applyRecipeEffects(world, step.effects);
+    steps.push({ ...recipeStep, before: world, after });
+    world = after;
+    recipe.steps.push(recipeStep);
+  }
+
+  return { recipe, steps, finalWorld: world };
+}

@@ -1,0 +1,203 @@
+{
+  "title": "Lemonade",
+  "objects": [
+    {
+      "id": "fruit",
+      "label": "Lemon",
+      "kind": "ingredient",
+      "form": "solid",
+      "amount": {
+        "value": 1,
+        "unit": "piece"
+      },
+      "color": "#F5DE67",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M9 50 Q20 13 50 18 Q80 13 91 50 Q80 86 50 81 Q20 86 9 50 Z' fill='#F5DE67' stroke='currentColor' stroke-width='2'/><path d='M25 35 Q39 23 58 27' fill='none' stroke='#FFF2AF' stroke-width='5' stroke-linecap='round'/></svg>"
+    },
+    {
+      "id": "water",
+      "label": "Water",
+      "kind": "ingredient",
+      "form": "liquid",
+      "amount": {
+        "value": 500,
+        "unit": "ml"
+      },
+      "color": "#78BFE5",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 12 Q22 48 22 63 A28 28 0 0 0 78 63 Q78 48 50 12 Z' fill='#78BFE5'/></svg>"
+    },
+    {
+      "id": "sweetener",
+      "label": "Sugar",
+      "kind": "ingredient",
+      "form": "pieces",
+      "amount": {
+        "value": 10,
+        "unit": "g"
+      },
+      "color": "#E7E2D8",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='25' y='23' width='50' height='60' rx='5' fill='#E7E2D8' stroke='currentColor' stroke-width='2'/><path d='M25 35 H75' stroke='currentColor' stroke-width='2'/></svg>"
+    },
+    {
+      "id": "jug",
+      "label": "Jug",
+      "kind": "container",
+      "contentArea": {
+        "x": 20,
+        "y": 22,
+        "width": 46,
+        "height": 61,
+        "shape": "rect"
+      },
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M16 18 H68 L70 87 H18 Z' fill='currentColor' fill-opacity='.04' stroke='currentColor' stroke-width='3'/><path d='M70 31 H85 Q97 55 73 67' fill='none' stroke='currentColor' stroke-width='6'/><path d='M16 18 L7 12' stroke='currentColor' stroke-width='3'/></svg>"
+    },
+    {
+      "id": "spoon",
+      "label": "Spoon",
+      "kind": "tool",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><ellipse cx='50' cy='25' rx='18' ry='22' fill='currentColor' fill-opacity='.15' stroke='currentColor' stroke-width='3'/><path d='M50 45 V92' stroke='currentColor' stroke-width='6' stroke-linecap='round'/></svg>"
+    },
+    {
+      "id": "glass",
+      "label": "Glass",
+      "kind": "container",
+      "contentArea": {
+        "x": 30,
+        "y": 19,
+        "width": 40,
+        "height": 65,
+        "shape": "rect"
+      },
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M25 13 H75 L70 90 H30 Z' fill='currentColor' fill-opacity='.03' stroke='currentColor' stroke-width='3'/><path d='M31 86 H69' stroke='currentColor' stroke-opacity='.3' stroke-width='2'/></svg>"
+    }
+  ],
+  "steps": [
+    {
+      "label": "Squeeze the lemon",
+      "hint": "Tap the lemon three times.",
+      "interaction": {
+        "type": "tap",
+        "subject": "fruit",
+        "target": "jug",
+        "count": 3
+      },
+      "effects": [
+        {
+          "op": "change",
+          "object": "fruit",
+          "values": {
+            "label": "Lemon juice",
+            "form": "liquid"
+          }
+        },
+        {
+          "op": "move",
+          "object": "fruit",
+          "container": "jug"
+        }
+      ]
+    },
+    {
+      "label": "Measure water",
+      "hint": "Choose 250 ml.",
+      "interaction": {
+        "type": "value",
+        "subject": "water",
+        "min": 0,
+        "max": 500,
+        "step": 50,
+        "target": 250,
+        "unit": "ml"
+      },
+      "effects": [
+        {
+          "op": "change",
+          "object": "water",
+          "values": {
+            "amount": {
+              "value": 250,
+              "unit": "ml"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "Add water",
+      "hint": "Drag the measured water into the jug.",
+      "interaction": {
+        "type": "drag",
+        "source": "water",
+        "target": "jug"
+      },
+      "effects": [
+        {
+          "op": "move",
+          "object": "water",
+          "container": "jug"
+        }
+      ]
+    },
+    {
+      "label": "Add sugar",
+      "hint": "Drag the sugar into the jug.",
+      "interaction": {
+        "type": "drag",
+        "source": "sweetener",
+        "target": "jug"
+      },
+      "effects": [
+        {
+          "op": "move",
+          "object": "sweetener",
+          "container": "jug"
+        }
+      ]
+    },
+    {
+      "label": "Stir",
+      "hint": "Drag the spoon in circles inside the jug.",
+      "interaction": {
+        "type": "stir",
+        "source": "spoon",
+        "target": "jug",
+        "count": 2
+      },
+      "effects": [
+        {
+          "op": "merge",
+          "objects": [
+            "fruit",
+            "water",
+            "sweetener"
+          ],
+          "output": {
+            "id": "drink",
+            "label": "Lemonade",
+            "kind": "ingredient",
+            "form": "liquid",
+            "location": "jug",
+            "color": "#F4DE67",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><ellipse cx='50' cy='50' rx='38' ry='25' fill='#F4DE67'/></svg>"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Serve",
+      "hint": "Drag the lemonade into the glass.",
+      "interaction": {
+        "type": "drag",
+        "source": "drink",
+        "target": "glass"
+      },
+      "effects": [
+        {
+          "op": "move",
+          "object": "drink",
+          "container": "glass"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}
