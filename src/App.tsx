@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { RecipeActiveStepView } from './components/RecipeActiveStepView.tsx';
-import { RecipeJsonEditor } from './components/RecipeJsonEditor.tsx';
-import { RecipeStepCompletedView } from './components/RecipeStepCompletedView.tsx';
-import { RecipesOptions, type RecipeListEntry } from './components/RecipesOptions.tsx';
+import { GameScreen, type GamePanel } from './components/GameScreen.tsx';
+import type { RecipeListEntry } from './components/RecipesOptionsDialog.tsx';
 import * as GameplaySession from './gameplaySession.ts';
 import { compileRecipe } from './recipeCompiler.ts';
 import type { GameplaySession as GameplaySessionState, RecipeProgram } from './types.ts';
 
 /**
- * The page: load example recipes, run the step UI, and edit JSON. Game rules live in
- * `recipeCompiler.ts` and `gameplaySession.ts`; step UI lives under `components/`.
+ * The page: loads example recipes, owns runtime game state and which dialog is open,
+ * and hands data to `GameScreen`. Game rules live in `recipeCompiler.ts` and `gameplaySession.ts`.
  */
 export function App() {
   const [recipeList, setRecipeList] = useState<RecipeListEntry[]>([]);
@@ -17,6 +15,7 @@ export function App() {
   const [gameplaySession, setGameplaySession] = useState<GameplaySessionState>(() => GameplaySession.createGameplaySession());
   const [loadError, setLoadError] = useState<string | null>(null);
   const [recipeJsonText, setRecipeJsonText] = useState('');
+  const [openPanel, setOpenPanel] = useState<GamePanel | null>(null);
 
   useEffect(() => {
     fetch('/recipes/index.json')
@@ -65,7 +64,12 @@ export function App() {
     setGameplaySession(previous => GameplaySession.perform(compiledRecipe, previous));
   };
 
-  const onLoadRecipe = () => {
+  const onSliderChange = (value: number) => {
+    if (!compiledRecipe) return;
+    setGameplaySession(previous => GameplaySession.setSliderValue(compiledRecipe, previous, value));
+  };
+
+  const onLoadRecipeJson = () => {
     try {
       const parsed = JSON.parse(recipeJsonText) as unknown;
       void loadJson(parsed);
@@ -74,42 +78,29 @@ export function App() {
     }
   };
 
+  const onSelectRecipe = (file: string) => {
+    setOpenPanel(null);
+    void loadFile(file);
+  };
+
   return (
-    <main className="app">
-      <header>
-        <h1>{compiledRecipe?.recipe.title ?? 'Cooking game (simple)'}</h1>
-        <p className="lede">Recipe-driven steps with a single Perform control. Same JSON as the main game; no SVG validation or gestures.</p>
-      </header>
-
-      <RecipesOptions entries={recipeList} onSelectFile={file => void loadFile(file)} />
-
-      {compiledRecipe && (
-        <section className="panel game">
-          {done ? (
-            <RecipeStepCompletedView
-              program={compiledRecipe}
-              onStartOver={() => setGameplaySession(GameplaySession.createGameplaySession())}
-            />
-          ) : (
-            <RecipeActiveStepView
-              program={compiledRecipe}
-              gameplaySession={gameplaySession}
-              onPerform={onPerform}
-              onSliderChange={value => {
-                setGameplaySession(previous => GameplaySession.setSliderValue(compiledRecipe, previous, value));
-              }}
-            />
-          )}
-        </section>
-      )}
-
-      <RecipeJsonEditor
-        value={recipeJsonText}
-        onChange={setRecipeJsonText}
-        onLoad={onLoadRecipe}
-      />
-
-      {loadError && <p className="error" role="alert">{loadError}</p>}
-    </main>
+    <GameScreen
+      program={compiledRecipe}
+      gameplaySession={gameplaySession}
+      done={done}
+      isLoadingRecipe={compiledRecipe === null && loadError === null}
+      recipeEntries={recipeList}
+      recipeJsonText={recipeJsonText}
+      openPanel={openPanel}
+      loadError={loadError}
+      onOpenPanel={setOpenPanel}
+      onClosePanel={() => setOpenPanel(null)}
+      onSelectRecipe={onSelectRecipe}
+      onRecipeJsonChange={setRecipeJsonText}
+      onLoadRecipeJson={onLoadRecipeJson}
+      onPerform={onPerform}
+      onSliderChange={onSliderChange}
+      onStartOver={() => setGameplaySession(GameplaySession.createGameplaySession())}
+    />
   );
 }

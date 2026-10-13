@@ -16,7 +16,7 @@ function valueLabel(interaction: ValueInteraction, value: number): string {
 
 export function ValueSlider({ interaction, value, onChange }: ValueSliderProps) {
   return (
-    <label className="slider">
+    <label className="value-slider">
       <span>{valueLabel(interaction, value)}</span>
       <input
         type="range"
