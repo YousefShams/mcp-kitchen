@@ -14,7 +14,8 @@ The recipe-playing screen: a landscape kitchen scene with a step board, a counte
 
 1. `App` fetches `/recipes/index.json`, then the first recipe, and compiles it with `compileRecipe`.
 2. `GameScreen` renders:
-   - `GameTopBar`: game name and step progress.
+   - `GameTopBar`: game name, step progress, and music mute.
+   - `GameMusic`: looped track from `public/audio/game-music.mp3`.
    - `SideTabs`: opens `RecipesOptionsDialog` (`openPanel = 'recipes'`) or `RecipeJsonDialog` (`'recipeJson'`), or starts over.
    - `GameBoard` with `GameBoardRecipeSteps` (cards marked done, current, or upcoming from `gameplaySession.index`) and `GameBoardDetailsPanel` (speech bubble, `GameBoardStepVisualChange`, progress pill, `ValueSlider` for value steps, Perform).
    - `GameIngredientsRow`: objects on the counter, with the current step's object and target highlighted (`focusedIdsOf`).

@@ -37,3 +37,22 @@ export function RestartIcon() {
     </svg>
   );
 }
+
+export function MusicOnIcon() {
+  return (
+    <svg {...ICON_PROPS}>
+      <path d="M11 5v14l9-4V9l-9-4z" />
+      <path d="M5 10v4" />
+      <path d="M8 9v6" />
+    </svg>
+  );
+}
+
+export function MusicOffIcon() {
+  return (
+    <svg {...ICON_PROPS}>
+      <path d="M11 5v14l9-4V9l-9-4z" />
+      <path d="M4 4l16 16" />
+    </svg>
+  );
+}

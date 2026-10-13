@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import * as GameplaySession from '../gameplaySession.ts';
 import { focusedIdsOf } from '../stepFocus.ts';
 import type { GameplaySession as GameplaySessionState, RecipeProgram } from '../types.ts';
@@ -7,6 +8,7 @@ import { GameBoardRecipeSteps } from './GameBoardRecipeSteps.tsx';
 import { GameIngredientsRow } from './GameIngredientsRow.tsx';
 import { GameTopBar } from './GameTopBar.tsx';
 import { GameBackground } from './GameBackground.tsx';
+import { GameMusic, type GameMusicHandle } from './GameMusic.tsx';
 import { RecipeCompleteDialog } from './RecipeCompleteDialog.tsx';
 import { RecipeJsonDialog } from './RecipeJsonDialog.tsx';
 import { RecipesOptionsDialog, type RecipeListEntry } from './RecipesOptionsDialog.tsx';
@@ -52,17 +54,30 @@ export function GameScreen({
   onSliderChange,
   onStartOver,
 }: GameScreenProps) {
+  const [musicMuted, setMusicMuted] = useState(false);
+  const musicRef = useRef<GameMusicHandle>(null);
   const totalSteps = program?.steps.length ?? 0;
   const completedSteps = program ? Math.min(gameplaySession.index, totalSteps) : 0;
   const interaction = program ? GameplaySession.currentInteraction(program, gameplaySession) : null;
   const counterItems = program ? GameplaySession.currentWorld(program, gameplaySession) : [];
 
   return (
-    <div className="game-scene">
+    <div
+      className="game-scene"
+      onPointerDown={() => {
+        if (!musicMuted) musicRef.current?.play();
+      }}
+    >
       <GameBackground />
+      <GameMusic ref={musicRef} muted={musicMuted} />
 
       <div className="game-layout">
-        <GameTopBar completedSteps={completedSteps} totalSteps={totalSteps} />
+        <GameTopBar
+          completedSteps={completedSteps}
+          totalSteps={totalSteps}
+          musicMuted={musicMuted}
+          onToggleMusicMuted={() => setMusicMuted(previous => !previous)}
+        />
 
         <div className="game-main">
           <SideTabs

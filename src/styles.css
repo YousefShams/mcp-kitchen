@@ -127,6 +127,30 @@ button {
   text-shadow: 0 1px 0 var(--ink);
 }
 
+.music-toggle {
+  flex: 0 0 auto;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--cream);
+  background: linear-gradient(var(--wood-light), var(--wood-mid));
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-edge);
+}
+
+.music-toggle svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.music-toggle:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
 /* Side tabs */
 .side-tabs {
   display: grid;
