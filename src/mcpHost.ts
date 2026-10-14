@@ -5,7 +5,7 @@ import {
   applyHostStyleVariables,
 } from '@modelcontextprotocol/ext-apps';
 import type { McpUiHostContext } from '@modelcontextprotocol/ext-apps';
-import { recipeListResultSchema, type RecipeListResult } from './types.ts';
+import { parseRecipeListResult as parseRecipeListContent, type RecipeListResult } from './shared/types.ts';
 
 /**
  * The bridge to the MCP host. The game runs in a sandboxed iframe, so it cannot fetch
@@ -72,5 +72,5 @@ function parseRecipeListResult(result: {
   if (result.isError) {
     throw new Error('tool_error');
   }
-  return recipeListResultSchema.parse(result.structuredContent);
+  return parseRecipeListContent(result.structuredContent);
 }

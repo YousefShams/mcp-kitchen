@@ -1,29 +1,11 @@
 import * as GameplaySession from '../gameplaySession.ts';
-import { RECIPE_INTERACTION, type GameplaySession as GameplaySessionState, type RecipeInteraction, type RecipeProgram } from '../types.ts';
+import {
+  type GameplaySession as GameplaySessionState,
+  type RecipeProgram,
+} from '../shared/types.ts';
+import { GameBoardDetailsHint, stepDescriptionForDisplay } from './GameBoardDetailsHint.tsx';
 import { GameBoardStepVisualChange } from './GameBoardStepVisualChange.tsx';
 import { ValueSlider, isValueInteraction } from './ValueSlider.tsx';
-
-const NUMERIC_TOLERANCE = 1e-6;
-
-function isAtTarget(value: number, target: number): boolean {
-  return Math.abs(value - target) < NUMERIC_TOLERANCE;
-}
-
-function performHint(interaction: RecipeInteraction, gameplaySession: GameplaySessionState): string {
-  switch (interaction.type) {
-    case RECIPE_INTERACTION.tap:
-    case RECIPE_INTERACTION.stir:
-      return `${gameplaySession.count} / ${interaction.count}`;
-    case RECIPE_INTERACTION.drag:
-      return 'Ready';
-    case RECIPE_INTERACTION.value:
-      return isAtTarget(gameplaySession.value, interaction.target) ? 'Ready' : 'Set the value, then perform';
-    case RECIPE_INTERACTION.wait:
-      return `${interaction.seconds}s`;
-    default:
-      return '';
-  }
-}
 
 type GameBoardDetailsPanelProps = {
   program: RecipeProgram;
@@ -55,10 +37,14 @@ export function GameBoardDetailsPanel({
       <p className="step-number">Step {gameplaySession.index + 1} of {program.steps.length}</p>
       <div className="step-bubble">
         <h3>{compiledStep.label}</h3>
-        <p>{compiledStep.hint}</p>
+        <p>{stepDescriptionForDisplay(compiledStep)}</p>
       </div>
       <GameBoardStepVisualChange step={compiledStep} />
-      <p className="step-pill">{performHint(interaction, gameplaySession)}</p>
+      <GameBoardDetailsHint
+        hint={compiledStep.hint}
+        interaction={interaction}
+        currentCount={gameplaySession.count}
+      />
       {isValueInteraction(interaction) && (
         <ValueSlider interaction={interaction} value={gameplaySession.value} onChange={onSliderChange} />
       )}

@@ -1,0 +1,42 @@
+import type { RecipeObject } from './shared/types.ts';
+
+/**
+ * Text for the in-game instruction shown above the Perform button. The action planner (recipeActionPlanner.ts)
+ * picks the template for each action and fills it with names from the world. Recipe JSON never writes this text.
+ */
+
+/** Lowercase label of an object in the world, for example "egg mixture". Falls back to the id when unknown. */
+export function nameIn(id: string | undefined, world: readonly RecipeObject[]): string {
+  if (!id) return '';
+  const object = world.find(candidate => candidate.id === id);
+  return object ? object.label.toLowerCase() : id;
+}
+
+export function tapHint(name: string, count: number): string {
+  return `Tap the ${name} ${count} times.`;
+}
+
+export function swipeHint(name: string, count: number): string {
+  return `Swipe the ${name} ${count} times.`;
+}
+
+export function dragHint(name: string, targetName: string): string {
+  return `Drag the ${name} into the ${targetName}.`;
+}
+
+export function stirHint(toolName: string, targetName: string): string {
+  return `Drag the ${toolName} in circles inside the ${targetName}.`;
+}
+
+export function chooseHint(amount: number, unit: string | undefined): string {
+  const suffix = unit ? ` ${unit}` : '';
+  return `Choose ${amount}${suffix}.`;
+}
+
+export function heatHint(name: string, setting: string): string {
+  return `Set the ${name} to ${setting.toLowerCase()}.`;
+}
+
+export function waitHint(name: string, verb: 'melt' | 'cook' | undefined): string {
+  return verb ? `Wait for the ${name} to ${verb}.` : `Wait for the ${name}.`;
+}

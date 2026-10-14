@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { RecipeObject } from '../types.ts';
+import { OBJECT_KIND, type RecipeObject } from '../shared/types.ts';
 import { RecipeObjectIcon } from './RecipeObjectIcon.tsx';
 
 type GameIngredientsRowProps = {
@@ -30,6 +30,9 @@ export function GameIngredientsRow({ items, focusedIds }: GameIngredientsRowProp
         <li key={object.id} className="object-chip" data-focused={focusedIds.has(object.id)}>
           <RecipeObjectIcon object={object} size={56} />
           <span>{object.label}</span>
+          {object.kind === OBJECT_KIND.tool && object.insideLabels && object.insideLabels.length > 0 && (
+            <span className="object-contents">{object.insideLabels.join(', ')}</span>
+          )}
         </li>
       ))}
     </ul>

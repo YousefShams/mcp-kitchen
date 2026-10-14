@@ -1,4 +1,4 @@
-import type { SavedRecipe } from '../types.ts';
+import type { SavedRecipe } from '../shared/types.ts';
 import { GameDialog } from './GameDialog.tsx';
 
 type SavedRecipesDialogProps = {

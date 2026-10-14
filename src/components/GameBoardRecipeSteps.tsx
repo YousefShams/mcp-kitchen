@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { getRecipeObjectBeforeAndAfter } from '../stepFocus.ts';
-import type { RecipeProgram } from '../types.ts';
+import { getRecipeObjectTransition } from '../recipeStepVisuals.ts';
+import type { RecipeProgram } from '../shared/types.ts';
 import { RecipeObjectIcon } from './RecipeObjectIcon.tsx';
 
 type StepStatus = 'done' | 'current' | 'upcoming';
@@ -54,12 +54,13 @@ export function GameBoardRecipeSteps({ program, currentIndex }: GameBoardRecipeS
     <ol className="step-grid" ref={gridRef}>
       {program.steps.map((step, index) => {
         const status = stepStatusAt(index, currentIndex);
-        const { before } = getRecipeObjectBeforeAndAfter(step);
+        // The same picture as the step detail's "from" side, so the grid and the detail show the same asset.
+        const { from } = getRecipeObjectTransition(step);
         return (
           <li key={index} className="step-card" data-status={status}>
             <span className="step-card-number">{index + 1}</span>
             {status === 'done' && <span className="step-card-badge">✓</span>}
-            {before && <RecipeObjectIcon object={before} size={52} />}
+            {from && <RecipeObjectIcon object={from.object} size={52} />}
             <span className="step-card-label">{step.label}</span>
           </li>
         );

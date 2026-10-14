@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as GameplaySession from './gameplaySession.ts';
 import { connectMcpHost, listRecipesFromServer } from './mcpHost.ts';
 import { compileRecipe } from './recipeCompiler.ts';
-import type { GameplaySession as GameplaySessionState, RecipeProgram, SavedRecipe } from './types.ts';
+import type { GameplaySession as GameplaySessionState, RecipeProgram, SavedRecipe } from './shared/types.ts';
 
 /**
  * UI controller for the cooking game. Owns runtime state only: the saved recipe list from the host,

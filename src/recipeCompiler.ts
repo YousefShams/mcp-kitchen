@@ -1,22 +1,51 @@
-import { RECIPE_EFFECT, RECIPE_EFFECT_OP, RECIPE_INTERACTION, parseRecipeFile, recipeValidationMessage, type CompileResult, type Recipe, type RecipeObject, type RecipeProgram, type RecipeStep, type CompiledRecipeStep } from './types.ts';
+import { withContainerPresentation } from './containerContents.ts';
+import { resolveAction } from './recipeActionPlanner.ts';
+import { kitchenItemLabel } from './shared/kitchenItemCatalog.ts';
+import {
+  OBJECT_KIND,
+  RECIPE_EFFECT,
+  RECIPE_EFFECT_OP,
+  parseRecipeFile,
+  recipeValidationMessage,
+  type CompileResult,
+  type Recipe,
+  type RecipeEffect,
+  type RecipeInteraction,
+  type RecipeObject,
+  type RecipeProgram,
+  type RecipeStep,
+  type CompiledRecipeStep,
+} from './shared/types.ts';
 
 /**
- * Recipe compile: validate JSON, check rules the schema cannot express, plan each step's
- * before/after worlds, and apply declared effects. Pure: runs in the UI and on the server.
+ * Recipe compile: parse JSON, derive effects/interactions from actions,
+ * and build each step's before/after worlds.
  */
 
 /** Public entry: parse unknown JSON into a program or return a failure message. */
 export function compileRecipe(candidate: unknown): CompileResult {
   const parsed = parseRecipeFile(candidate);
   if (!parsed.success) {
-    return { ok: false, failure: { message: recipeValidationMessage(parsed.error) } };
+    return { ok: false, failure: { message: recipeValidationMessage(parsed.issues) } };
   }
   try {
-    return { ok: true, program: buildRecipeProgram(parsed.data) };
+    return { ok: true, program: buildRecipeProgram(parsed.output) };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Invalid recipe';
     return { ok: false, failure: { message } };
   }
+}
+
+function resolveStepEffectsAndInteraction(
+  step: RecipeStep,
+  world: RecipeObject[],
+): { effects: RecipeEffect[]; interaction: RecipeInteraction; hint: string } {
+  const resolved = resolveAction(step.action, world);
+  return {
+    effects: resolved.effects,
+    interaction: step.interaction ?? resolved.interaction,
+    hint: resolved.hint,
+  };
 }
 
 function getRecipeObject(world: RecipeObject[], id: unknown): RecipeObject {
@@ -48,7 +77,7 @@ function applyMerge(world: RecipeObject[], effect: Record<string, unknown>): voi
 }
 
 /** Runs a step's effect list on a cloned world, in order. */
-function applyRecipeEffects(before: RecipeObject[], effects: RecipeStep['effects']): RecipeObject[] {
+function applyRecipeEffects(before: RecipeObject[], effects: RecipeEffect[]): RecipeObject[] {
   const world = structuredClone(before);
   for (const effect of effects) {
     switch (effect.op) {
@@ -66,51 +95,57 @@ function applyRecipeEffects(before: RecipeObject[], effects: RecipeStep['effects
   return world;
 }
 
-/** Rules the schema cannot express: unique object ids and a slider target the player can reach. */
-function assertRecipeRules(file: Recipe): void {
-  const seen = new Set<string>();
-  for (const object of file.objects) {
-    if (seen.has(object.id)) throw new Error(`Duplicate object id: ${object.id}`);
-    seen.add(object.id);
-  }
-  for (const step of file.steps) {
-    const interaction = step.interaction;
-    if (interaction.type !== RECIPE_INTERACTION.value) continue;
-    const { min, max, step: stepSize, target } = interaction;
-    if (min > max) throw new Error(`Step "${step.label}": min must be <= max`);
-    if (target < min || target > max) throw new Error(`Step "${step.label}": target ${target} is outside ${min}..${max}`);
-    const steps = (target - min) / stepSize;
-    if (Math.abs(steps - Math.round(steps)) > 1e-6) {
-      throw new Error(`Step "${step.label}": target ${target} is not reachable from ${min} in steps of ${stepSize}`);
-    }
-  }
-}
-
 function buildRecipeProgram(file: Recipe): RecipeProgram {
-  assertRecipeRules(file);
+  const objects: RecipeObject[] = [
+    ...file.ingredients.map(ingredient => ({ ...ingredient, kind: OBJECT_KIND.ingredient })),
+    ...file.tools.map(tool => ({
+      id: tool.id,
+      label: kitchenItemLabel(tool.assetId),
+      kind: OBJECT_KIND.tool,
+      assetId: tool.assetId,
+    })),
+  ];
 
-  const objects = file.objects.map(object => ({ ...object }));
+  const seenIds = new Set<string>();
+  for (const object of objects) {
+    if (seenIds.has(object.id)) throw new Error(`Duplicate object id: ${object.id}`);
+    seenIds.add(object.id);
+  }
 
   const recipe: Recipe = {
     title: file.title,
-    objects,
+    ingredients: file.ingredients,
+    tools: file.tools,
     steps: [],
+    schemaVersion: file.schemaVersion ?? 3,
   };
 
-  let world = structuredClone(objects);
+  let world = withContainerPresentation(structuredClone(objects));
   const steps: CompiledRecipeStep[] = [];
 
-  for (const step of file.steps) {
-    const recipeStep: RecipeStep = {
-      label: step.label,
-      hint: step.hint,
-      interaction: step.interaction,
-      effects: step.effects,
+  for (const fileStep of file.steps) {
+    const { effects, interaction, hint } = resolveStepEffectsAndInteraction(fileStep, world);
+    const after = withContainerPresentation(applyRecipeEffects(world, effects));
+    const compiledStep: CompiledRecipeStep = {
+      id: fileStep.id,
+      label: fileStep.label,
+      description: fileStep.description,
+      hint,
+      action: fileStep.action,
+      interaction,
+      effects,
+      before: world,
+      after,
     };
-    const after = applyRecipeEffects(world, step.effects);
-    steps.push({ ...recipeStep, before: world, after });
+    steps.push(compiledStep);
     world = after;
-    recipe.steps.push(recipeStep);
+    recipe.steps.push({
+      id: fileStep.id,
+      label: fileStep.label,
+      description: fileStep.description,
+      action: fileStep.action,
+      interaction: fileStep.interaction,
+    });
   }
 
   return { recipe, steps, finalWorld: world };

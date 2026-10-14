@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { z } from 'zod';
-import { savedRecipeSchema, type Recipe, type SavedRecipe } from '../../src/types.ts';
+import * as v from 'valibot';
+import { savedRecipeSchema, type Recipe, type SavedRecipe } from '../../src/shared/types.ts';
 
 /**
  * Saved recipes in `data/recipes.json` (gitignored). Owns ids, creation times, and newest-first order.
@@ -12,8 +12,8 @@ import { savedRecipeSchema, type Recipe, type SavedRecipe } from '../../src/type
 
 const recipesFilePath = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../data/recipes.json');
 
-const recipeStoreFileSchema = z.object({
-  recipes: z.array(savedRecipeSchema),
+const recipeStoreFileSchema = v.object({
+  recipes: v.array(savedRecipeSchema),
 });
 
 // Saves run one at a time, so two concurrent create-recipe calls cannot overwrite each other.
@@ -37,7 +37,11 @@ async function readRecipeFile(): Promise<SavedRecipe[]> {
     if (isNotFound(error)) return [];
     throw error;
   }
-  return recipeStoreFileSchema.parse(JSON.parse(raw)).recipes;
+  const parsed = v.safeParse(recipeStoreFileSchema, JSON.parse(raw));
+  if (!parsed.success) {
+    throw new Error('Invalid recipes store file');
+  }
+  return parsed.output.recipes;
 }
 
 async function writeRecipeFile(recipes: SavedRecipe[]): Promise<void> {

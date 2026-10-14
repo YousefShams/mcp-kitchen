@@ -1,4 +1,4 @@
-import { RECIPE_INTERACTION, type RecipeInteraction, type ValueInteraction } from '../types.ts';
+import { RECIPE_INTERACTION, type RecipeInteraction, type ValueInteraction } from '../shared/types.ts';
 
 type ValueSliderProps = {
   interaction: ValueInteraction;
