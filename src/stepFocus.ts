@@ -63,6 +63,7 @@ function stepObjectIdOf(interaction: RecipeInteraction): string {
 function targetIdOf(interaction: RecipeInteraction): string | undefined {
   switch (interaction.type) {
     case RECIPE_INTERACTION.tap:
+    case RECIPE_INTERACTION.swipe:
     case RECIPE_INTERACTION.drag:
     case RECIPE_INTERACTION.stir:
       return interaction.target;

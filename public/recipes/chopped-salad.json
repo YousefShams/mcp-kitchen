@@ -6,6 +6,7 @@
       "label": "Cucumber",
       "kind": "ingredient",
       "form": "solid",
+      "state": "whole",
       "amount": {
         "value": 1,
         "unit": "piece"
@@ -18,6 +19,7 @@
       "label": "Tomatoes",
       "kind": "ingredient",
       "form": "solid",
+      "state": "whole",
       "amount": {
         "value": 2,
         "unit": "pieces"
@@ -30,6 +32,7 @@
       "label": "Lettuce",
       "kind": "ingredient",
       "form": "pieces",
+      "state": "whole",
       "amount": {
         "value": 50,
         "unit": "g"
@@ -71,117 +74,68 @@
   ],
   "steps": [
     {
+      "id": "step_1",
       "label": "Cut cucumber",
       "hint": "Tap four times to cut.",
-      "interaction": {
-        "type": "tap",
-        "subject": "a",
-        "target": "dish",
-        "count": 4
-      },
-      "effects": [
-        {
-          "op": "change",
-          "object": "a",
-          "values": {
-            "label": "Cucumber pieces",
-            "form": "pieces"
-          }
-        },
-        {
-          "op": "move",
-          "object": "a",
-          "container": "dish"
-        }
-      ]
+      "action": {
+        "type": "cut",
+        "technique": "chop",
+        "source": "a",
+        "target": "dish"
+      }
     },
     {
+      "id": "step_2",
       "label": "Cut tomatoes",
       "hint": "Tap four times to cut.",
-      "interaction": {
-        "type": "tap",
-        "subject": "b",
-        "target": "dish",
-        "count": 4
-      },
-      "effects": [
-        {
-          "op": "change",
-          "object": "b",
-          "values": {
-            "label": "Tomato pieces",
-            "form": "pieces"
-          }
-        },
-        {
-          "op": "move",
-          "object": "b",
-          "container": "dish"
-        }
-      ]
+      "action": {
+        "type": "cut",
+        "technique": "chop",
+        "source": "b",
+        "target": "dish"
+      }
     },
     {
+      "id": "step_3",
       "label": "Add lettuce",
       "hint": "Drag the lettuce into the bowl.",
-      "interaction": {
-        "type": "drag",
+      "action": {
+        "type": "transfer",
         "source": "c",
         "target": "dish"
-      },
-      "effects": [
-        {
-          "op": "move",
-          "object": "c",
-          "container": "dish"
-        }
-      ]
+      }
     },
     {
+      "id": "step_4",
       "label": "Season",
       "hint": "Drag the salt into the bowl.",
-      "interaction": {
-        "type": "drag",
+      "action": {
+        "type": "transfer",
         "source": "d",
         "target": "dish"
-      },
-      "effects": [
-        {
-          "op": "move",
-          "object": "d",
-          "container": "dish"
-        }
-      ]
+      }
     },
     {
+      "id": "step_5",
       "label": "Toss",
       "hint": "Drag the fork in circles inside the bowl.",
-      "interaction": {
-        "type": "stir",
-        "source": "utensil",
+      "action": {
+        "type": "mix",
+        "tool": "utensil",
         "target": "dish",
-        "count": 2
-      },
-      "effects": [
-        {
-          "op": "merge",
-          "objects": [
-            "a",
-            "b",
-            "c",
-            "d"
-          ],
-          "output": {
-            "id": "result",
-            "label": "Chopped salad",
-            "kind": "ingredient",
-            "form": "pieces",
-            "location": "dish",
-            "color": "#80B85C",
-            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='32' cy='45' r='15' fill='#80B85C'/><circle cx='65' cy='59' r='14' fill='#80B85C'/></svg>"
-          }
+        "sources": ["a", "b", "c", "d"],
+        "stirCount": 2,
+        "output": {
+          "id": "result",
+          "label": "Chopped salad",
+          "kind": "ingredient",
+          "form": "pieces",
+          "state": "mixed",
+          "color": "#80B85C",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='32' cy='45' r='15' fill='#80B85C'/><circle cx='65' cy='59' r='14' fill='#80B85C'/></svg>"
         }
-      ]
+      }
     }
   ],
-  "schemaVersion": 1
+  "schemaVersion": 2
 }

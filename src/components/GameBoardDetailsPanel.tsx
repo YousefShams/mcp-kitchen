@@ -12,6 +12,7 @@ function isAtTarget(value: number, target: number): boolean {
 function performHint(interaction: RecipeInteraction, gameplaySession: GameplaySessionState): string {
   switch (interaction.type) {
     case RECIPE_INTERACTION.tap:
+    case RECIPE_INTERACTION.swipe:
     case RECIPE_INTERACTION.stir:
       return `${gameplaySession.count} / ${interaction.count}`;
     case RECIPE_INTERACTION.drag:

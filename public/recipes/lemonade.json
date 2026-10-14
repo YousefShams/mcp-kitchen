@@ -72,132 +72,86 @@
   ],
   "steps": [
     {
+      "id": "step_1",
       "label": "Squeeze the lemon",
       "hint": "Tap the lemon three times.",
-      "interaction": {
-        "type": "tap",
-        "subject": "fruit",
+      "action": {
+        "type": "squeeze",
+        "source": "fruit",
         "target": "jug",
-        "count": 3
-      },
-      "effects": [
-        {
-          "op": "change",
-          "object": "fruit",
-          "values": {
-            "label": "Lemon juice",
-            "form": "liquid"
-          }
-        },
-        {
-          "op": "move",
-          "object": "fruit",
-          "container": "jug"
+        "tapCount": 3,
+        "result": {
+          "label": "Lemon juice",
+          "form": "liquid",
+          "state": "liquid"
         }
-      ]
+      }
     },
     {
+      "id": "step_2",
       "label": "Measure water",
       "hint": "Choose 250 ml.",
-      "interaction": {
-        "type": "value",
-        "subject": "water",
+      "action": {
+        "type": "measure",
+        "source": "water",
+        "amount": 250,
         "min": 0,
         "max": 500,
         "step": 50,
-        "target": 250,
         "unit": "ml"
-      },
-      "effects": [
-        {
-          "op": "change",
-          "object": "water",
-          "values": {
-            "amount": {
-              "value": 250,
-              "unit": "ml"
-            }
-          }
-        }
-      ]
+      }
     },
     {
+      "id": "step_3",
       "label": "Add water",
       "hint": "Drag the measured water into the jug.",
-      "interaction": {
-        "type": "drag",
+      "action": {
+        "type": "transfer",
         "source": "water",
         "target": "jug"
-      },
-      "effects": [
-        {
-          "op": "move",
-          "object": "water",
-          "container": "jug"
-        }
-      ]
+      }
     },
     {
+      "id": "step_4",
       "label": "Add sugar",
       "hint": "Drag the sugar into the jug.",
-      "interaction": {
-        "type": "drag",
+      "action": {
+        "type": "transfer",
         "source": "sweetener",
         "target": "jug"
-      },
-      "effects": [
-        {
-          "op": "move",
-          "object": "sweetener",
-          "container": "jug"
-        }
-      ]
+      }
     },
     {
+      "id": "step_5",
       "label": "Stir",
       "hint": "Drag the spoon in circles inside the jug.",
-      "interaction": {
-        "type": "stir",
-        "source": "spoon",
+      "action": {
+        "type": "mix",
+        "tool": "spoon",
         "target": "jug",
-        "count": 2
-      },
-      "effects": [
-        {
-          "op": "merge",
-          "objects": [
-            "fruit",
-            "water",
-            "sweetener"
-          ],
-          "output": {
-            "id": "drink",
-            "label": "Lemonade",
-            "kind": "ingredient",
-            "form": "liquid",
-            "location": "jug",
-            "color": "#F4DE67",
-            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><ellipse cx='50' cy='50' rx='38' ry='25' fill='#F4DE67'/></svg>"
-          }
+        "sources": ["fruit", "water", "sweetener"],
+        "stirCount": 2,
+        "output": {
+          "id": "drink",
+          "label": "Lemonade",
+          "kind": "ingredient",
+          "form": "liquid",
+          "state": "mixed",
+          "color": "#F4DE67",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><ellipse cx='50' cy='50' rx='38' ry='25' fill='#F4DE67'/></svg>"
         }
-      ]
+      }
     },
     {
+      "id": "step_6",
       "label": "Serve",
       "hint": "Drag the lemonade into the glass.",
-      "interaction": {
-        "type": "drag",
+      "action": {
+        "type": "transfer",
         "source": "drink",
         "target": "glass"
-      },
-      "effects": [
-        {
-          "op": "move",
-          "object": "drink",
-          "container": "glass"
-        }
-      ]
+      }
     }
   ],
-  "schemaVersion": 1
+  "schemaVersion": 2
 }

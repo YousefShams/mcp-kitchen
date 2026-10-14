@@ -71,6 +71,7 @@ export function perform(program: RecipeProgram, gameplaySession: GameplaySession
 
   switch (interaction.type) {
     case RECIPE_INTERACTION.tap:
+    case RECIPE_INTERACTION.swipe:
       return countRepeat(program, gameplaySession, interaction.count);
     case RECIPE_INTERACTION.stir:
       return countRepeat(program, gameplaySession, interaction.count);

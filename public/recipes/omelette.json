@@ -91,211 +91,141 @@
   ],
   "steps": [
     {
+      "id": "step_1",
       "label": "Crack the eggs",
       "hint": "Tap the eggs twice.",
-      "interaction": {
-        "type": "tap",
-        "subject": "eggs",
+      "action": {
+        "type": "crack",
+        "source": "eggs",
         "target": "bowl",
-        "count": 2
-      },
-      "effects": [
-        {
-          "op": "move",
-          "object": "eggs",
-          "container": "bowl"
-        },
-        {
-          "op": "change",
-          "object": "eggs",
-          "values": {
-            "label": "Cracked eggs",
-            "form": "liquid"
-          }
+        "result": {
+          "label": "Cracked eggs",
+          "form": "liquid",
+          "state": "cracked"
         }
-      ]
+      }
     },
     {
+      "id": "step_2",
       "label": "Add salt",
       "hint": "Drag the salt into the bowl.",
-      "interaction": {
-        "type": "drag",
+      "action": {
+        "type": "transfer",
         "source": "salt",
         "target": "bowl"
-      },
-      "effects": [
-        {
-          "op": "move",
-          "object": "salt",
-          "container": "bowl"
-        }
-      ]
+      }
     },
     {
+      "id": "step_3",
       "label": "Beat the eggs",
       "hint": "Drag the fork in circles inside the bowl.",
-      "interaction": {
-        "type": "stir",
-        "source": "fork",
+      "action": {
+        "type": "mix",
+        "tool": "fork",
         "target": "bowl",
-        "count": 3
-      },
-      "effects": [
-        {
-          "op": "merge",
-          "objects": [
-            "eggs",
-            "salt"
-          ],
-          "output": {
-            "id": "batter",
-            "label": "Egg mixture",
-            "kind": "ingredient",
-            "form": "liquid",
-            "location": "bowl",
-            "color": "#F2C94C",
-            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><ellipse cx='50' cy='50' rx='38' ry='25' fill='#F2C94C'/></svg>"
-          }
+        "sources": ["eggs", "salt"],
+        "stirCount": 3,
+        "output": {
+          "id": "batter",
+          "label": "Egg mixture",
+          "kind": "ingredient",
+          "form": "liquid",
+          "state": "mixed",
+          "color": "#F2C94C",
+          "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><ellipse cx='50' cy='50' rx='38' ry='25' fill='#F2C94C'/></svg>"
         }
-      ]
+      }
     },
     {
+      "id": "step_4",
       "label": "Warm the pan",
       "hint": "Set the stove to medium-low.",
-      "interaction": {
-        "type": "value",
+      "action": {
+        "type": "heat",
         "subject": "stove",
         "min": 0,
         "max": 4,
         "step": 1,
         "target": 2,
-        "labels": [
-          "Off",
-          "Low",
-          "Medium-low",
-          "Medium",
-          "High"
-        ],
+        "labels": ["Off", "Low", "Medium-low", "Medium", "High"],
         "unit": ""
-      },
-      "effects": [
-        {
-          "op": "change",
-          "object": "stove",
-          "values": {
-            "properties": {
-              "heat": 2
-            }
-          }
-        }
-      ]
+      }
     },
     {
+      "id": "step_5",
       "label": "Add butter",
       "hint": "Drag the butter into the pan.",
-      "interaction": {
-        "type": "drag",
+      "action": {
+        "type": "transfer",
         "source": "butter",
         "target": "pan"
-      },
-      "effects": [
-        {
-          "op": "move",
-          "object": "butter",
-          "container": "pan"
-        }
-      ]
+      }
     },
     {
+      "id": "step_6",
       "label": "Melt the butter",
       "hint": "Butter melting…",
-      "interaction": {
-        "type": "wait",
-        "subject": "butter",
-        "seconds": 15
-      },
-      "effects": [
-        {
-          "op": "change",
-          "object": "butter",
-          "values": {
-            "label": "Melted butter",
-            "form": "liquid"
-          }
+      "action": {
+        "type": "melt",
+        "source": "butter",
+        "minutes": 2,
+        "result": {
+          "label": "Melted butter",
+          "form": "liquid",
+          "state": "melted"
         }
-      ]
+      }
     },
     {
+      "id": "step_7",
       "label": "Pour the mixture",
       "hint": "Drag the egg mixture into the pan.",
-      "interaction": {
-        "type": "drag",
+      "action": {
+        "type": "transfer",
         "source": "batter",
         "target": "pan"
-      },
-      "effects": [
-        {
-          "op": "move",
-          "object": "batter",
-          "container": "pan"
-        }
-      ]
+      }
     },
     {
+      "id": "step_8",
       "label": "Cook",
       "hint": "Eggs cooking…",
-      "interaction": {
-        "type": "wait",
-        "subject": "batter",
-        "seconds": 120
-      },
-      "effects": [
-        {
-          "op": "change",
-          "object": "batter",
-          "values": {
-            "label": "Omelette",
-            "form": "disc",
-            "color": "#E9B93B"
-          }
+      "action": {
+        "type": "cook",
+        "source": "batter",
+        "minutes": 5,
+        "result": {
+          "label": "Omelette",
+          "form": "disc",
+          "state": "cooked",
+          "color": "#E9B93B"
         }
-      ]
+      }
     },
     {
+      "id": "step_9",
       "label": "Fold",
       "hint": "Drag the omelette onto the folded shape.",
-      "interaction": {
-        "type": "drag",
+      "action": {
+        "type": "fold",
         "source": "batter",
-        "target": "batter"
-      },
-      "effects": [
-        {
-          "op": "change",
-          "object": "batter",
-          "values": {
-            "label": "Folded omelette",
-            "form": "folded"
-          }
+        "result": {
+          "label": "Folded omelette",
+          "form": "folded",
+          "state": "folded"
         }
-      ]
+      }
     },
     {
+      "id": "step_10",
       "label": "Serve",
       "hint": "Drag the folded omelette onto the plate.",
-      "interaction": {
-        "type": "drag",
+      "action": {
+        "type": "transfer",
         "source": "batter",
         "target": "plate"
-      },
-      "effects": [
-        {
-          "op": "move",
-          "object": "batter",
-          "container": "plate"
-        }
-      ]
+      }
     }
   ],
-  "schemaVersion": 1
+  "schemaVersion": 2
 }
