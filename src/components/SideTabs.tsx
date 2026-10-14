@@ -1,14 +1,16 @@
 import { BookIcon, RestartIcon } from './GameIcons.tsx';
 
 type SideTabsProps = {
+  /** `column` sits beside the board on wide screens; `ribbon` sits inside the recipe bar on narrow screens. */
+  variant: 'column' | 'ribbon';
   onOpenRecipes: () => void;
   onStartOver: () => void;
 };
 
-/** Vertical orange tab column: open the saved recipes, or start the current recipe over. */
-export function SideTabs({ onOpenRecipes, onStartOver }: SideTabsProps) {
+/** Orange tabs that open saved recipes or start the recipe over. Same buttons in both variants. */
+export function SideTabs({ variant, onOpenRecipes, onStartOver }: SideTabsProps) {
   return (
-    <nav className="side-tabs" aria-label="Game tools">
+    <nav className={`side-tabs side-tabs--${variant}`} aria-label="Game tools">
       <button type="button" className="side-tab" onClick={onOpenRecipes} title="Recipes" aria-label="Recipes">
         <BookIcon />
       </button>
