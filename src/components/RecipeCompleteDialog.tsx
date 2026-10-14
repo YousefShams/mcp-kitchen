@@ -1,3 +1,4 @@
+import { containerFillOf } from '../containerContents.ts';
 import type { RecipeProgram } from '../shared/types.ts';
 import { GameDialog } from './GameDialog.tsx';
 import { RecipeObjectIcon } from './RecipeObjectIcon.tsx';
@@ -16,7 +17,7 @@ export function RecipeCompleteDialog({ program, onStartOver, onChooseRecipe }: R
       <ul className="final-world">
         {program.finalWorld.map(object => (
           <li key={object.id} className="object-chip">
-            <RecipeObjectIcon object={object} size={56} />
+            <RecipeObjectIcon object={object} size={56} fill={containerFillOf(object, program.finalWorld)} />
             <span>{object.label}</span>
           </li>
         ))}

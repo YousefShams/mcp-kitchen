@@ -259,10 +259,15 @@ function planMelt(action: MeltAction): ResolvedAction {
       {
         op: RECIPE_EFFECT_OP.change,
         object: action.source,
-        values: changeValuesFromResult(action.result, {
-          form: INGREDIENT_FORM.liquid,
-          state: INGREDIENT_STATE.melted,
-        }),
+        // The result is a new substance, so the solid source artwork no longer applies.
+        // Clearing svg makes the object draw as a generic liquid in its color.
+        values: {
+          ...changeValuesFromResult(action.result, {
+            form: INGREDIENT_FORM.liquid,
+            state: INGREDIENT_STATE.melted,
+          }),
+          svg: undefined,
+        },
       },
     ],
     interaction: {

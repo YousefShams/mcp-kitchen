@@ -1,4 +1,5 @@
-import { kitchenItemSvg, type KitchenFill, type KitchenItemId } from '../shared/kitchenItems.ts';
+import type { KitchenFill, KitchenItemId } from '../shared/kitchenItems.ts';
+import { kitchenItemSvg } from '../shared/kitchenItemSvg.ts';
 import { svgHref } from './RecipeObjectIcon.tsx';
 
 type KitchenItemIconProps = {

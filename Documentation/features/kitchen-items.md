@@ -2,51 +2,59 @@
 
 ## Purpose
 
-Kitchen tool and container artwork. A filled item can show its contents in two ways:
+Kitchen tool and container artwork. A filled container shows what is inside it in two ways:
 
-- **Color:** liquids and batters. The filled state takes mixed colors, weighted by ml.
-- **Items:** up to five SVG icons, scattered inside the item's slot.
+- **Liquid layers:** each liquid ingredient (`form: liquid`) is a horizontal band of its color. Every liquid gets an equal share of the container, so 2 liquids take half each and 4 take a quarter each. The size of each liquid is ignored.
+- **Icons:** every other ingredient is its own SVG, scattered inside the container's slot. Up to five icons are drawn.
 
-Every item is one row in `KITCHEN_ITEMS` (`kitchenItems.ts`). What an item can show comes from its SVG and slot, not from a field on the row:
+Every item is one row in `KITCHEN_ITEMS` (`kitchenItems.ts`). What an item can show comes from its SVG and its entries in `LIQUID_AREAS` and `ITEM_SLOTS`, not from a field on the row:
 
-- Items with a `<g id="contents">` group in their SVG take a color: blender, pitcher, pan, pot, baking pan, bowl.
+- Items with a `<g id="contents">` group take liquid layers: blender, pitcher, pan, pot, baking pan, bowl.
 - Items with an `ITEM_SLOTS` entry take icons: the same six containers.
-- Every other item (stove, oven, refrigerator, knife, cutting board, grater, spoon, spatula, strainer, whisk, rolling pin, piping bag) is one drawing.
+- Every other item (stove, oven, refrigerator, knife, cutting board, grater, spoon, spatula, strainer, whisk, rolling pin, piping bag) is one drawing, and its fill is ignored.
 
 ## Entry Points
 
 - `src/assets/kitchen/<id>.svg`: the drawings.
-- `src/shared/kitchenItems.ts`: the three item lists, `KITCHEN_ITEMS` (all of them), `ITEM_SLOTS`, `KitchenFill`, and `kitchenItemSvg(id, fill)`.
-- `src/shared/colorMix.ts`: `mixColors(portions)`, which mixes `{ color, ml }` portions.
-- `src/shared/kitchenContents.ts`: `contentsMarkup(icons, slot)`, which lays icons out inside a slot.
+- `src/shared/kitchenItems.ts`: the catalog. `KITCHEN_ITEMS`, `KitchenItemId`, the SVG imports and `SVG_SOURCES`, and `KitchenFill`.
+- `src/shared/kitchenItemSvg.ts`: the rendering. `LIQUID_AREAS`, `ITEM_SLOTS`, `kitchenItemSvg(id, fill)`, and `contentsMarkup(icons, slot)`, which lays icons out inside a slot.
+- `src/containerContents.ts`: `containerContentsOf(container, world)`, which turns the world into a container's fill and label list.
+- `src/components/RecipeObjectIcon.tsx`: draws a tool with its kitchen item SVG and an optional `fill`.
+- `src/components/GameIngredientsRow.tsx`: the counter tray. Shows each container's contents under its name.
 - `src/components/KitchenItemIcon.tsx`: renders an item as an `<img>`.
+
 ## Flow
 
 1. Each SVG is imported as raw text with Vite's `?raw` suffix.
-2. `kitchenItemSvg` builds the markup for a fill:
+2. `containerContentsOf` reads the counter world (the current step's `before` snapshot). It collects every ingredient whose `location` is the container. Liquids become `layers` (their colors). Other ingredients become `items` (their SVGs). It also returns the names for the label.
+3. `kitchenItemSvg` builds the markup for a fill:
    - `{ filled: false }` removes the `<g id="contents">` group.
-   - `{ filled: true, portions }` mixes the portions with `mixColors` and puts the result in every `#ff00ff` placeholder. Empty or invalid portions are skipped, and if none are left the color is removed.
-   - `{ filled: true, items }` places icons with `contentsMarkup` at the item's `ITEM_SLOTS` rectangle, drawn on top of any color.
-3. `KitchenItemIcon` passes the markup through `svgHref` (from `RecipeObjectIcon.tsx`), which replaces `currentColor` with the ink color and encodes it as a data URL.
+   - `{ filled: true, layers }` puts a clip path built from the contents group's shapes into the SVG, then draws one equal band per layer, bottom layer first, inside the item's `LIQUID_AREAS` rectangle. The bands are clipped to the container's shape.
+   - `{ filled: true, items }` places icons with `contentsMarkup` at the item's `ITEM_SLOTS` rectangle, drawn on top of the layers.
+4. `RecipeObjectIcon` passes the markup through `svgHref`, which replaces `currentColor` with the ink color and encodes it as a data URL.
 
-The game decides which ingredients go to color and which go to items, and passes the results in. The SVG only draws what it is given.
+The game decides what goes in a container from the world. The SVG only draws what it is given.
 
 ## Common Changes
 
-- **Redraw an item:** edit its SVG. Keep the placeholder and the `<g id="contents">` group intact on color-capable items.
+- **Redraw an item:** edit its SVG. Keep the `<g id="contents">` group on containers. Its shapes are the clip shape for liquids.
+- **Move the liquid area:** change the item's entry in `LIQUID_AREAS`. It should cover the container's interior.
 - **Move the icon area:** change the item's entry in `ITEM_SLOTS`.
-- **Add an item:** add the SVG, an import, and a `SVG_SOURCES` entry in `kitchenItems.ts`. Then add a row to `KITCHEN_ITEMS`. Add a `<g id="contents">` group to the SVG and an `ITEM_SLOTS` entry only if it's a container.
+- **Add an item:** add the SVG, an import, and a `SVG_SOURCES` entry in `kitchenItems.ts`. Then add a row to `KITCHEN_ITEMS`. For a container, add a `<g id="contents">` group to the SVG and entries in `LIQUID_AREAS` and `ITEM_SLOTS` in `kitchenItemSvg.ts`.
 
 ## Traps
 
-- The placeholder color `#ff00ff` must not be used as art. Color fills replace every occurrence.
-- The `<g id="contents">` group must not contain nested `<g>` elements. The empty state is removed with a non-greedy regex that stops at the first `</g>`.
-- Attributes must have values. A bare attribute such as `data-contents` makes the SVG invalid XML, and the browser then shows a broken image.
+- The contents group holds the clip shape, not a color. Its fills are ignored, so do not rely on them for color.
+- The `<g id="contents">` group must not contain nested `<g>` elements. The group is matched with a non-greedy regex that stops at the first `</g>`.
+- A liquid area that is too small or outside the container's shape leaves the liquid invisible or clipped.
+- Liquid colors must be `#rrggbb`. Other values are skipped with a warning and not drawn.
 - Icons are scattered at fixed positions. Five is the cap, and extra icons are skipped with a warning.
-- Single-state items ignore their fill, so a slot added to one of them does nothing.
+- Icons are small at tray size, so an icon can be hard to see in the tray even when it is in the container.
+- Attributes must have values. A bare attribute such as `data-contents` makes the SVG invalid XML, and the browser then shows a broken image.
 - Ingredient SVGs are nested inside the item, so their own `x`, `y`, `width`, and `height` attributes are removed and replaced.
 - Icon SVGs must stay self-contained. Use `currentColor` only for ink, and hardcoded colors for everything else. Images cannot read page CSS variables.
+
 ## Testing
 
 - `npm run build` runs the TypeScript check and production build.
-- Check the artwork visually after any SVG or slot change, since the build does not render the drawings.
+- Check the artwork visually after any SVG, liquid area, or slot change, since the build does not render the drawings. Play the omelette to the bowl steps to see a liquid layer and an icon together.
