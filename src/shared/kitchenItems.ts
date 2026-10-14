@@ -17,6 +17,8 @@ import whisk from '../assets/kitchen/whisk.svg?raw';
 import rollingPin from '../assets/kitchen/rolling-pin.svg?raw';
 import pipingBag from '../assets/kitchen/piping-bag.svg?raw';
 import pitcher from '../assets/kitchen/pitcher.svg?raw';
+import glassCup from '../assets/kitchen/glass-cup.svg?raw';
+import plate from '../assets/kitchen/plate.svg?raw';
 
 /**
  * All kitchen items. Items whose SVG has a `<g id="contents">` group take a color fill, and items with an
@@ -41,6 +43,8 @@ export const KITCHEN_ITEMS = [
   { id: 'rollingPin', label: 'Rolling pin' },
   { id: 'pipingBag', label: 'Piping bag' },
   { id: 'pitcher', label: 'Pitcher' },
+  { id: 'glassCup', label: 'Glass cup' },
+  { id: 'plate', label: 'Plate' },
 ] as const;
 
 export type KitchenItemId = (typeof KITCHEN_ITEMS)[number]['id'];
@@ -80,4 +84,6 @@ export const SVG_SOURCES: Record<KitchenItemId, string> = {
   rollingPin,
   pipingBag,
   pitcher,
+  glassCup,
+  plate,
 };

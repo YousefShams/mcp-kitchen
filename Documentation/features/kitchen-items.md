@@ -9,8 +9,8 @@ Kitchen tool and container artwork. A filled container shows what is inside it i
 
 Every item is one row in `KITCHEN_ITEMS` (`kitchenItems.ts`). What an item can show comes from its SVG and its entries in `LIQUID_AREAS` and `ITEM_SLOTS`, not from a field on the row:
 
-- Items with a `<g id="contents">` group take liquid layers: blender, pitcher, pan, pot, baking pan, bowl.
-- Items with an `ITEM_SLOTS` entry take icons: the same six containers.
+- Items with a `<g id="contents">` group take liquid layers: blender, pitcher, pan, pot, baking pan, bowl, glass cup, plate.
+- Items with an `ITEM_SLOTS` entry take icons: the same eight containers.
 - Every other item (stove, oven, refrigerator, knife, cutting board, grater, spoon, spatula, strainer, whisk, rolling pin, piping bag) is one drawing, and its fill is ignored.
 
 ## Entry Points
