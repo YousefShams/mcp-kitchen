@@ -60,6 +60,11 @@ export function GameScreen({
   const completedSteps = program ? Math.min(gameplaySession.index, totalSteps) : 0;
   const interaction = program ? GameplaySession.currentInteraction(program, gameplaySession) : null;
   const counterItems = program ? GameplaySession.currentWorld(program, gameplaySession) : [];
+  const tabActions = {
+    onOpenRecipes: () => onOpenPanel('recipes'),
+    onOpenRecipeJson: () => onOpenPanel('recipeJson'),
+    onStartOver,
+  };
 
   return (
     <div
@@ -80,14 +85,10 @@ export function GameScreen({
         />
 
         <div className="game-main">
-          <SideTabs
-            onOpenRecipes={() => onOpenPanel('recipes')}
-            onOpenRecipeJson={() => onOpenPanel('recipeJson')}
-            onStartOver={onStartOver}
-          />
+          <SideTabs variant="column" {...tabActions} />
 
           {program ? (
-            <GameBoard title={program.recipe.title}>
+            <GameBoard title={program.recipe.title} toolbar={<SideTabs variant="ribbon" {...tabActions} />}>
               <GameBoardRecipeSteps program={program} currentIndex={gameplaySession.index} />
               <GameBoardDetailsPanel
                 program={program}
@@ -97,7 +98,7 @@ export function GameScreen({
               />
             </GameBoard>
           ) : (
-            <GameBoard title="Kitchen">
+            <GameBoard title="Kitchen" toolbar={<SideTabs variant="ribbon" {...tabActions} />}>
               <p className="board-empty">
                 {isLoadingRecipe ? 'Loading recipe…' : 'Pick a recipe from the side tabs.'}
               </p>

@@ -18,7 +18,9 @@ export function GameDialog({ title, onClose, children }: GameDialogProps) {
         aria-label={title}
         onClick={event => event.stopPropagation()}
       >
-        <h2 className="ribbon">{title}</h2>
+        <div className="ribbon">
+          <h2 className="ribbon-title">{title}</h2>
+        </div>
         {onClose && (
           <button type="button" className="dialog-close" onClick={onClose} aria-label="Close">
             ×
