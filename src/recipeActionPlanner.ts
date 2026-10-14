@@ -1,4 +1,5 @@
 import { ACTION_DEFAULTS, CUT_SWIPE_COUNT_BY_SIZE, CUT_TECHNIQUES_USING_SWIPE, REAL_TO_GAME_TIME } from './shared/recipeConstants.ts';
+import { chooseHint, dragHint, heatHint, nameIn, stirHint, swipeHint, tapHint, waitHint } from './stepHint.ts';
 import { CUT_SIZE, CUT_TECHNIQUE, INGREDIENT_FORM, INGREDIENT_STATE, OBJECT_KIND, RECIPE_ACTION, RECIPE_EFFECT_OP, RECIPE_INTERACTION, type CutSize, type CutTechnique, type RecipeAction, type RecipeEffect, type RecipeInteraction, type RecipeObject } from './shared/types.ts';
 
 /** Generate game effects and player interaction from recipe action. */
@@ -7,21 +8,21 @@ export function resolveAction(action: RecipeAction, world: RecipeObject[]): Reso
     case RECIPE_ACTION.cut:
       return planCut(action, world);
     case RECIPE_ACTION.crack:
-      return planCrack(action);
+      return planCrack(action, world);
     case RECIPE_ACTION.transfer:
-      return planTransfer(action);
+      return planTransfer(action, world);
     case RECIPE_ACTION.mix:
       return planMix(action, world);
     case RECIPE_ACTION.measure:
       return planMeasure(action);
     case RECIPE_ACTION.heat:
-      return planHeat(action);
+      return planHeat(action, world);
     case RECIPE_ACTION.melt:
-      return planMelt(action);
+      return planMelt(action, world);
     case RECIPE_ACTION.cook:
       return planCook(action, world);
     case RECIPE_ACTION.squeeze:
-      return planSqueeze(action);
+      return planSqueeze(action, world);
     default:
       throw new Error(`Unsupported action: ${(action as RecipeAction).type}`);
   }
@@ -127,23 +128,24 @@ function planCut(action: CutAction, world: RecipeObject[]): ResolvedAction {
       container: action.target,
     });
   }
-  const interaction: RecipeInteraction = usesSwipeInteraction(action.technique)
-    ? {
-        type: RECIPE_INTERACTION.swipe,
-        subject: action.source,
-        target: action.target,
-        count: cutSwipeCount(action.size),
-      }
-    : {
-        type: RECIPE_INTERACTION.tap,
-        subject: action.source,
-        target: action.target,
-        count: cutTapCount(action.technique),
-      };
-  return { effects, interaction };
+  const sourceName = nameIn(action.source, world);
+  if (usesSwipeInteraction(action.technique)) {
+    const count = cutSwipeCount(action.size);
+    return {
+      effects,
+      interaction: { type: RECIPE_INTERACTION.swipe, subject: action.source, target: action.target, count },
+      hint: swipeHint(sourceName, count),
+    };
+  }
+  const count = cutTapCount(action.technique);
+  return {
+    effects,
+    interaction: { type: RECIPE_INTERACTION.tap, subject: action.source, target: action.target, count },
+    hint: tapHint(sourceName, count),
+  };
 }
 
-function planCrack(action: CrackAction): ResolvedAction {
+function planCrack(action: CrackAction, world: RecipeObject[]): ResolvedAction {
   return {
     effects: [
       { op: RECIPE_EFFECT_OP.move, object: action.source, container: action.target },
@@ -162,10 +164,11 @@ function planCrack(action: CrackAction): ResolvedAction {
       target: action.target,
       count: ACTION_DEFAULTS.crackTapCount,
     },
+    hint: tapHint(nameIn(action.source, world), ACTION_DEFAULTS.crackTapCount),
   };
 }
 
-function planTransfer(action: TransferAction): ResolvedAction {
+function planTransfer(action: TransferAction, world: RecipeObject[]): ResolvedAction {
   return {
     effects: [{ op: RECIPE_EFFECT_OP.move, object: action.source, container: action.target }],
     interaction: {
@@ -173,6 +176,7 @@ function planTransfer(action: TransferAction): ResolvedAction {
       source: action.source,
       target: action.target,
     },
+    hint: dragHint(nameIn(action.source, world), nameIn(action.target, world)),
   };
 }
 
@@ -203,6 +207,7 @@ function planMix(action: MixAction, world: RecipeObject[]): ResolvedAction {
       target: action.target,
       count: action.stirCount ?? ACTION_DEFAULTS.mixStirCount,
     },
+    hint: stirHint(nameIn(action.tool, world), nameIn(action.target, world)),
   };
 }
 
@@ -225,10 +230,14 @@ function planMeasure(action: MeasureAction): ResolvedAction {
       unit: action.unit,
       labels: action.labels,
     },
+    hint: chooseHint(action.amount, action.unit),
   };
 }
 
-function planHeat(action: HeatAction): ResolvedAction {
+function planHeat(action: HeatAction, world: RecipeObject[]): ResolvedAction {
+  // The setting name is the label at the chosen value, for example "medium-low".
+  const index = Math.round((action.target - action.min) / action.step);
+  const setting = action.labels?.[index] ?? String(action.target);
   return {
     effects: [
       {
@@ -247,10 +256,11 @@ function planHeat(action: HeatAction): ResolvedAction {
       unit: action.unit ?? '',
       labels: action.labels,
     },
+    hint: heatHint(nameIn(action.subject, world), setting),
   };
 }
 
-function planMelt(action: MeltAction): ResolvedAction {
+function planMelt(action: MeltAction, world: RecipeObject[]): ResolvedAction {
   return {
     effects: [
       {
@@ -272,6 +282,7 @@ function planMelt(action: MeltAction): ResolvedAction {
       subject: action.source,
       seconds: waitSeconds(action.minutes),
     },
+    hint: waitHint(nameIn(action.source, world), 'melt'),
   };
 }
 
@@ -302,10 +313,11 @@ function planCook(action: CookAction, world: RecipeObject[]): ResolvedAction {
       subject: action.source,
       seconds: waitSeconds(action.minutes),
     },
+    hint: waitHint(nameIn(action.source, world), 'cook'),
   };
 }
 
-function planSqueeze(action: SqueezeAction): ResolvedAction {
+function planSqueeze(action: SqueezeAction, world: RecipeObject[]): ResolvedAction {
   return {
     effects: [
       {
@@ -324,12 +336,15 @@ function planSqueeze(action: SqueezeAction): ResolvedAction {
       target: action.target,
       count: action.tapCount ?? ACTION_DEFAULTS.squeezeTapCount,
     },
+    hint: tapHint(nameIn(action.source, world), action.tapCount ?? ACTION_DEFAULTS.squeezeTapCount),
   };
 }
 
 export type ResolvedAction = {
   effects: RecipeEffect[];
   interaction: RecipeInteraction;
+  /** The in-game instruction for the step, composed from the action and the world. */
+  hint: string;
 };
 
 const CUT_TECHNIQUE_TO_STATE: Record<CutTechnique, (typeof INGREDIENT_STATE)[keyof typeof INGREDIENT_STATE]> = {

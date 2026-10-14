@@ -268,7 +268,9 @@ export const actionSchema = v.variant('type', [
 export const recipeStepSchema = v.object({
   id: v.optional(v.string()),
   label: v.string(),
-  hint: v.string(),
+  // What the player should know about this step, shown in the speech bubble. The short in-game
+  // instruction (the hint) is composed from the action at compile time.
+  description: v.string(),
   action: actionSchema,
   interaction: v.optional(interactionSchema),
 });
@@ -349,6 +351,8 @@ export type RecipeEffectOp = RecipeEffect['op'];
 
 /** One recipe step after compile, with derived effects and world snapshots. */
 export type CompiledRecipeStep = RecipeStep & {
+  /** The in-game instruction, composed from the action at compile time (see `stepHint.ts`). */
+  hint: string;
   interaction: RecipeInteraction;
   effects: RecipeEffect[];
   before: RecipeObject[];

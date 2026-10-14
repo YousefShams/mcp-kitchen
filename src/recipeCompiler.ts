@@ -39,11 +39,12 @@ export function compileRecipe(candidate: unknown): CompileResult {
 function resolveStepEffectsAndInteraction(
   step: RecipeStep,
   world: RecipeObject[],
-): { effects: RecipeEffect[]; interaction: RecipeInteraction } {
+): { effects: RecipeEffect[]; interaction: RecipeInteraction; hint: string } {
   const resolved = resolveAction(step.action, world);
   return {
     effects: resolved.effects,
     interaction: step.interaction ?? resolved.interaction,
+    hint: resolved.hint,
   };
 }
 
@@ -123,12 +124,13 @@ function buildRecipeProgram(file: Recipe): RecipeProgram {
   const steps: CompiledRecipeStep[] = [];
 
   for (const fileStep of file.steps) {
-    const { effects, interaction } = resolveStepEffectsAndInteraction(fileStep, world);
+    const { effects, interaction, hint } = resolveStepEffectsAndInteraction(fileStep, world);
     const after = withContainerPresentation(applyRecipeEffects(world, effects));
     const compiledStep: CompiledRecipeStep = {
       id: fileStep.id,
       label: fileStep.label,
-      hint: fileStep.hint,
+      description: fileStep.description,
+      hint,
       action: fileStep.action,
       interaction,
       effects,
@@ -140,7 +142,7 @@ function buildRecipeProgram(file: Recipe): RecipeProgram {
     recipe.steps.push({
       id: fileStep.id,
       label: fileStep.label,
-      hint: fileStep.hint,
+      description: fileStep.description,
       action: fileStep.action,
       interaction: fileStep.interaction,
     });

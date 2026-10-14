@@ -63,7 +63,7 @@
     {
       "id": "step_1",
       "label": "Cut cucumber",
-      "hint": "Tap four times to cut.",
+      "description": "Cut the cucumber into pieces with the knife.",
       "action": {
         "type": "cut",
         "technique": "chop",
@@ -74,7 +74,7 @@
     {
       "id": "step_2",
       "label": "Cut tomatoes",
-      "hint": "Tap four times to cut.",
+      "description": "Cut the tomatoes into pieces with the knife.",
       "action": {
         "type": "cut",
         "technique": "chop",
@@ -85,7 +85,7 @@
     {
       "id": "step_3",
       "label": "Add lettuce",
-      "hint": "Drag the lettuce into the bowl.",
+      "description": "Put the lettuce into the bowl.",
       "action": {
         "type": "transfer",
         "source": "c",
@@ -95,7 +95,7 @@
     {
       "id": "step_4",
       "label": "Season",
-      "hint": "Drag the salt into the bowl.",
+      "description": "Sprinkle the salt over the salad in the bowl.",
       "action": {
         "type": "transfer",
         "source": "d",
@@ -105,7 +105,7 @@
     {
       "id": "step_5",
       "label": "Toss",
-      "hint": "Drag the fork in circles inside the bowl.",
+      "description": "Toss the vegetables together in the bowl.",
       "action": {
         "type": "mix",
         "tool": "utensil",

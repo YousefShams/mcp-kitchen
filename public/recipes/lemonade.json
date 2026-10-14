@@ -53,7 +53,7 @@
     {
       "id": "step_1",
       "label": "Squeeze the lemon",
-      "hint": "Tap the lemon three times.",
+      "description": "Squeeze the lemon to get its juice.",
       "action": {
         "type": "squeeze",
         "source": "fruit",
@@ -69,7 +69,7 @@
     {
       "id": "step_2",
       "label": "Measure water",
-      "hint": "Choose 250 ml.",
+      "description": "Measure out the water the lemonade needs.",
       "action": {
         "type": "measure",
         "source": "water",
@@ -83,7 +83,7 @@
     {
       "id": "step_3",
       "label": "Add water",
-      "hint": "Drag the measured water into the jug.",
+      "description": "Pour the measured water into the jug.",
       "action": {
         "type": "transfer",
         "source": "water",
@@ -93,7 +93,7 @@
     {
       "id": "step_4",
       "label": "Add sugar",
-      "hint": "Drag the sugar into the jug.",
+      "description": "Add the sugar to the jug with the water.",
       "action": {
         "type": "transfer",
         "source": "sweetener",
@@ -103,7 +103,7 @@
     {
       "id": "step_5",
       "label": "Stir",
-      "hint": "Drag the spoon in circles inside the jug.",
+      "description": "Stir the water, sugar and lemon juice until the sugar dissolves.",
       "action": {
         "type": "mix",
         "tool": "spoon",
@@ -127,7 +127,7 @@
     {
       "id": "step_6",
       "label": "Serve",
-      "hint": "Drag the lemonade into the glass.",
+      "description": "Pour the lemonade into the glass to serve.",
       "action": {
         "type": "transfer",
         "source": "drink",

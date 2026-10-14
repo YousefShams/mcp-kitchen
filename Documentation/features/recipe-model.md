@@ -18,7 +18,7 @@ Recipe JSON describes **what happens in cooking** (`action`). The engine derives
 {
   "id": "step_1",
   "label": "Dice the onion",
-  "hint": "Swipe across the onion five times.",
+  "description": "Dice the onion into small pieces on the cutting board.",
   "action": {
     "type": "cut",
     "technique": "dice",
@@ -32,6 +32,8 @@ Recipe JSON describes **what happens in cooking** (`action`). The engine derives
 ```
 
 Optional `interaction` overrides the default from the action registry.
+
+`description` is authored in JSON and shown in the speech bubble. It says how to do the step. The `hint` is not authored. Each action planner in `src/recipeActionPlanner.ts` returns it with the effects and interaction, and the compiler copies it onto the step. It uses the text templates in `src/stepHint.ts`, for example "Drag the salt into the bowl." or "Tap the eggs 2 times.". The game shows it above the Perform button. If a step's JSON `interaction` overrides the default, the hint still describes the planner's default interaction.
 
 ## Actions
 

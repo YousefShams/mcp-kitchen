@@ -61,7 +61,7 @@
     {
       "id": "step_1",
       "label": "Crack the eggs",
-      "hint": "Tap the eggs twice.",
+      "description": "Crack the eggs into the bowl by tapping them until they split.",
       "action": {
         "type": "crack",
         "source": "eggs",
@@ -76,7 +76,7 @@
     {
       "id": "step_2",
       "label": "Add salt",
-      "hint": "Drag the salt into the bowl.",
+      "description": "Add the salt to the bowl with the eggs.",
       "action": {
         "type": "transfer",
         "source": "salt",
@@ -86,7 +86,7 @@
     {
       "id": "step_3",
       "label": "Beat the eggs",
-      "hint": "Drag the fork in circles inside the bowl.",
+      "description": "Beat the eggs and salt together with the whisk until they are one mixture.",
       "action": {
         "type": "mix",
         "tool": "fork",
@@ -109,7 +109,7 @@
     {
       "id": "step_4",
       "label": "Warm the pan",
-      "hint": "Set the stove to medium-low.",
+      "description": "Turn the stove on so the pan warms up.",
       "action": {
         "type": "heat",
         "subject": "stove",
@@ -130,7 +130,7 @@
     {
       "id": "step_5",
       "label": "Add butter",
-      "hint": "Drag the butter into the pan.",
+      "description": "Put the butter into the warm pan.",
       "action": {
         "type": "transfer",
         "source": "butter",
@@ -140,7 +140,7 @@
     {
       "id": "step_6",
       "label": "Melt the butter",
-      "hint": "Butter melting…",
+      "description": "Let the butter melt in the pan.",
       "action": {
         "type": "melt",
         "source": "butter",
@@ -155,7 +155,7 @@
     {
       "id": "step_7",
       "label": "Pour the mixture",
-      "hint": "Drag the egg mixture into the pan.",
+      "description": "Pour the egg mixture into the pan so it covers the bottom.",
       "action": {
         "type": "transfer",
         "source": "batter",
@@ -165,7 +165,7 @@
     {
       "id": "step_8",
       "label": "Cook",
-      "hint": "Eggs cooking…",
+      "description": "Let the omelette cook in the pan until the eggs set.",
       "action": {
         "type": "cook",
         "source": "batter",
@@ -181,7 +181,7 @@
     {
       "id": "step_9",
       "label": "Serve",
-      "hint": "Drag the omelette onto the plate.",
+      "description": "Move the cooked omelette onto the plate.",
       "action": {
         "type": "transfer",
         "source": "batter",
