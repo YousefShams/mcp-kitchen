@@ -500,6 +500,12 @@ button {
   margin: 0 auto;
 }
 
+/* What is inside a container, shown under its name */
+.object-contents {
+  font-size: 0.7em;
+  opacity: 0.75;
+}
+
 /* Buttons */
 .btn {
   padding: 0.55rem 1.1rem;

@@ -3,7 +3,7 @@ import { GameScreen, type GamePanel } from './components/GameScreen.tsx';
 import type { RecipeListEntry } from './components/RecipesOptionsDialog.tsx';
 import * as GameplaySession from './gameplaySession.ts';
 import { compileRecipe } from './recipeCompiler.ts';
-import type { GameplaySession as GameplaySessionState, RecipeProgram } from './types.ts';
+import type { GameplaySession as GameplaySessionState, RecipeProgram } from './shared/types.ts';
 
 /**
  * The page: loads example recipes, owns runtime game state and which dialog is open,

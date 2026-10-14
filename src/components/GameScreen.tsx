@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import * as GameplaySession from '../gameplaySession.ts';
 import { focusedIdsOf } from '../stepFocus.ts';
-import type { GameplaySession as GameplaySessionState, RecipeProgram } from '../types.ts';
+import type { GameplaySession as GameplaySessionState, RecipeProgram } from '../shared/types.ts';
 import { GameBoard } from './GameBoard.tsx';
 import { GameBoardDetailsPanel } from './GameBoardDetailsPanel.tsx';
 import { GameBoardRecipeSteps } from './GameBoardRecipeSteps.tsx';

@@ -1,10 +1,9 @@
 {
   "title": "Lemonade",
-  "objects": [
+  "ingredients": [
     {
       "id": "fruit",
       "label": "Lemon",
-      "kind": "ingredient",
       "form": "solid",
       "amount": {
         "value": 1,
@@ -16,7 +15,6 @@
     {
       "id": "water",
       "label": "Water",
-      "kind": "ingredient",
       "form": "liquid",
       "amount": {
         "value": 500,
@@ -28,7 +26,6 @@
     {
       "id": "sweetener",
       "label": "Sugar",
-      "kind": "ingredient",
       "form": "pieces",
       "amount": {
         "value": 10,
@@ -36,38 +33,20 @@
       },
       "color": "#E7E2D8",
       "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='25' y='23' width='50' height='60' rx='5' fill='#E7E2D8' stroke='currentColor' stroke-width='2'/><path d='M25 35 H75' stroke='currentColor' stroke-width='2'/></svg>"
-    },
+    }
+  ],
+  "tools": [
     {
       "id": "jug",
-      "label": "Jug",
-      "kind": "container",
-      "contentArea": {
-        "x": 20,
-        "y": 22,
-        "width": 46,
-        "height": 61,
-        "shape": "rect"
-      },
-      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M16 18 H68 L70 87 H18 Z' fill='currentColor' fill-opacity='.04' stroke='currentColor' stroke-width='3'/><path d='M70 31 H85 Q97 55 73 67' fill='none' stroke='currentColor' stroke-width='6'/><path d='M16 18 L7 12' stroke='currentColor' stroke-width='3'/></svg>"
+      "assetId": "pitcher"
     },
     {
       "id": "spoon",
-      "label": "Spoon",
-      "kind": "tool",
-      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><ellipse cx='50' cy='25' rx='18' ry='22' fill='currentColor' fill-opacity='.15' stroke='currentColor' stroke-width='3'/><path d='M50 45 V92' stroke='currentColor' stroke-width='6' stroke-linecap='round'/></svg>"
+      "assetId": "spoon"
     },
     {
       "id": "glass",
-      "label": "Glass",
-      "kind": "container",
-      "contentArea": {
-        "x": 30,
-        "y": 19,
-        "width": 40,
-        "height": 65,
-        "shape": "rect"
-      },
-      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M25 13 H75 L70 90 H30 Z' fill='currentColor' fill-opacity='.03' stroke='currentColor' stroke-width='3'/><path d='M31 86 H69' stroke='currentColor' stroke-opacity='.3' stroke-width='2'/></svg>"
+      "assetId": "bowl"
     }
   ],
   "steps": [
@@ -129,12 +108,15 @@
         "type": "mix",
         "tool": "spoon",
         "target": "jug",
-        "sources": ["fruit", "water", "sweetener"],
+        "sources": [
+          "fruit",
+          "water",
+          "sweetener"
+        ],
         "stirCount": 2,
         "output": {
           "id": "drink",
           "label": "Lemonade",
-          "kind": "ingredient",
           "form": "liquid",
           "state": "mixed",
           "color": "#F4DE67",
@@ -153,5 +135,5 @@
       }
     }
   ],
-  "schemaVersion": 2
+  "schemaVersion": 3
 }

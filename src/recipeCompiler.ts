@@ -1,5 +1,7 @@
 import { resolveAction } from './recipeActionPlanner.ts';
+import { kitchenItemLabel } from './shared/kitchenItems.ts';
 import {
+  OBJECT_KIND,
   RECIPE_EFFECT,
   RECIPE_EFFECT_OP,
   parseRecipeFile,
@@ -12,7 +14,7 @@ import {
   type RecipeProgram,
   type RecipeStep,
   type CompiledRecipeStep,
-} from './types.ts';
+} from './shared/types.ts';
 
 /**
  * Recipe compile: parse JSON, derive effects/interactions from actions,
@@ -92,13 +94,28 @@ function applyRecipeEffects(before: RecipeObject[], effects: RecipeEffect[]): Re
 }
 
 function buildRecipeProgram(file: Recipe): RecipeProgram {
-  const objects = file.objects.map(object => ({ ...object }));
+  const objects: RecipeObject[] = [
+    ...file.ingredients.map(ingredient => ({ ...ingredient, kind: OBJECT_KIND.ingredient })),
+    ...file.tools.map(tool => ({
+      id: tool.id,
+      label: kitchenItemLabel(tool.assetId),
+      kind: OBJECT_KIND.tool,
+      assetId: tool.assetId,
+    })),
+  ];
+
+  const seenIds = new Set<string>();
+  for (const object of objects) {
+    if (seenIds.has(object.id)) throw new Error(`Duplicate object id: ${object.id}`);
+    seenIds.add(object.id);
+  }
 
   const recipe: Recipe = {
     title: file.title,
-    objects,
+    ingredients: file.ingredients,
+    tools: file.tools,
     steps: [],
-    schemaVersion: file.schemaVersion ?? 2,
+    schemaVersion: file.schemaVersion ?? 3,
   };
 
   let world = structuredClone(objects);

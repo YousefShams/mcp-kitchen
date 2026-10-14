@@ -1,4 +1,4 @@
-import { RECIPE_INTERACTION, type GameplaySession, type RecipeInteraction, type RecipeProgram } from './types.ts';
+import { RECIPE_INTERACTION, type GameplaySession, type RecipeInteraction, type RecipeProgram } from './shared/types.ts';
 
 /**
  * Gameplay session: runtime progress through a compiled program. The world shown on

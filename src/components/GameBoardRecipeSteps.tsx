@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { getRecipeObjectBeforeAndAfter } from '../stepFocus.ts';
-import type { RecipeProgram } from '../types.ts';
+import type { RecipeProgram } from '../shared/types.ts';
 import { RecipeObjectIcon } from './RecipeObjectIcon.tsx';
 
 type StepStatus = 'done' | 'current' | 'upcoming';

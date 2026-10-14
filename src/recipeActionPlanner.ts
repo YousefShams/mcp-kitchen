@@ -1,5 +1,5 @@
-import { ACTION_DEFAULTS, CUT_SIZE, CUT_SWIPE_COUNT_BY_SIZE, CUT_TECHNIQUE, CUT_TECHNIQUES_USING_SWIPE, INGREDIENT_FORM, REAL_TO_GAME_TIME, type CutTechnique, type CutSize} from './recipeConstants.ts';
-import { INGREDIENT_STATE, RECIPE_ACTION, RECIPE_EFFECT_OP, RECIPE_INTERACTION, type RecipeAction, type RecipeEffect, type RecipeInteraction, type RecipeObject } from './types.ts';
+import { ACTION_DEFAULTS, CUT_SWIPE_COUNT_BY_SIZE, CUT_TECHNIQUES_USING_SWIPE, REAL_TO_GAME_TIME } from './shared/recipeConstants.ts';
+import { CUT_SIZE, CUT_TECHNIQUE, INGREDIENT_FORM, INGREDIENT_STATE, OBJECT_KIND, RECIPE_ACTION, RECIPE_EFFECT_OP, RECIPE_INTERACTION, type CutSize, type CutTechnique, type RecipeAction, type RecipeEffect, type RecipeInteraction, type RecipeObject } from './shared/types.ts';
 
 /** Generate game effects and player interaction from recipe action. */
 export function resolveAction(action: RecipeAction, world: RecipeObject[]): ResolvedAction {
@@ -191,7 +191,7 @@ function planMix(action: MixAction, world: RecipeObject[]): ResolvedAction {
         output: {
           id: action.output.id,
           label: action.output.label,
-          kind: action.output.kind,
+          kind: OBJECT_KIND.ingredient,
           form: action.output.form,
           state: action.output.state,
           color: action.output.color ?? primary.color,

@@ -1,5 +1,5 @@
 import * as GameplaySession from '../gameplaySession.ts';
-import { RECIPE_INTERACTION, type GameplaySession as GameplaySessionState, type RecipeInteraction, type RecipeProgram } from '../types.ts';
+import { RECIPE_INTERACTION, type GameplaySession as GameplaySessionState, type RecipeInteraction, type RecipeProgram } from '../shared/types.ts';
 import { GameBoardStepVisualChange } from './GameBoardStepVisualChange.tsx';
 import { ValueSlider, isValueInteraction } from './ValueSlider.tsx';
 

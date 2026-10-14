@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { RecipeObject } from '../types.ts';
+import type { RecipeObject } from '../shared/types.ts';
 import { RecipeObjectIcon } from './RecipeObjectIcon.tsx';
 
 type GameIngredientsRowProps = {

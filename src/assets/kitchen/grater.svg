@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="teeth" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 12 L6 1 L12 12 Z" fill="#33415c" stroke="none"/>
+    </pattern>
+  </defs>
+  <rect x="30" y="14" width="60" height="94" rx="8" fill="#fbf6ec"/>
+  <rect x="40" y="26" width="40" height="66" rx="4" fill="url(#teeth)" stroke-width="2.5"/>
+  <rect x="26" y="104" width="68" height="10" rx="5" fill="#33415c" stroke-width="3"/>
+</svg>

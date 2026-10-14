@@ -1,8 +1,9 @@
-import type { RecipeObject } from '../types.ts';
+import { kitchenItemSvg } from '../shared/kitchenItems.ts';
+import { OBJECT_KIND, type RecipeObject } from '../shared/types.ts';
 
 const hrefCache = new Map<string, string>();
 
-function svgHref(source: string, foreground = '#1a1a1a'): string {
+export function svgHref(source: string, foreground = '#1a1a1a'): string {
   const key = `${foreground}\0${source}`;
   const cached = hrefCache.get(key);
   if (cached) return cached;
@@ -12,10 +13,19 @@ function svgHref(source: string, foreground = '#1a1a1a'): string {
   return href;
 }
 
+/** Ingredients draw their own SVG. Tools draw the kitchen item SVG named by their `assetId`. */
+function objectSvg(object: RecipeObject): string {
+  if (object.kind === OBJECT_KIND.tool) {
+    if (!object.assetId) throw new Error(`Tool has no assetId: ${object.id}`);
+    return kitchenItemSvg(object.assetId);
+  }
+  return object.svg ?? '';
+}
+
 export function RecipeObjectIcon({ object, size = 72 }: { object: RecipeObject; size?: number }) {
   return (
     <img
-      src={svgHref(object.svg)}
+      src={svgHref(objectSvg(object))}
       alt=""
       width={size}
       height={size}

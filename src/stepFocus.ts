@@ -1,4 +1,4 @@
-import { RECIPE_INTERACTION, type CompiledRecipeStep, type RecipeInteraction, type RecipeObject } from './types.ts';
+import { RECIPE_INTERACTION, type CompiledRecipeStep, type RecipeInteraction, type RecipeObject } from './shared/types.ts';
 
 /**
  * Presentation-only helpers: which objects a step draws attention to and how it

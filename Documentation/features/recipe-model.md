@@ -6,8 +6,9 @@ Recipe JSON describes **what happens in cooking** (`action`). The engine derives
 
 ## Entry points
 
-- Vocabulary and tuning: `src/recipeConstants.ts` (`CUT_TECHNIQUE`, `CUT_SIZE`, `INGREDIENT_FORM`, `ACTION_DEFAULTS`, `REAL_TO_GAME_TIME`)
-- Schema: `src/types.ts` (`actionSchema`, `recipeStepSchema`, `INGREDIENT_STATE`; picklists built from those constants)
+- Vocabulary: `src/shared/types.ts` (`CUT_TECHNIQUE`, `CUT_SIZE`, `INGREDIENT_FORM`)
+- Tuning: `src/shared/recipeConstants.ts` (`ACTION_DEFAULTS`, `REAL_TO_GAME_TIME`, `CUT_SWIPE_COUNT_BY_SIZE`, `CUT_TECHNIQUES_USING_SWIPE`)
+- Schema: `src/shared/types.ts` (`recipeFileSchema`, `recipeIngredientSchema`, `recipeToolSchema`, `actionSchema`, `recipeStepSchema`, `INGREDIENT_STATE`; picklists built from those constants)
 - Derivation: `src/recipeActionPlanner.ts` (`resolveAction`, `gameSecondsFromMinutes`)
 - Compile: `src/recipeCompiler.ts` (`compileRecipe`)
 
@@ -36,11 +37,22 @@ Optional `interaction` overrides the default from the action registry.
 
 Supported `action.type` values: `cut`, `crack`, `transfer`, `mix`, `measure`, `heat`, `melt`, `cook`, `fold`, `squeeze`.
 
-`melt` and `cook` require `minutes` (real-world); in-game wait seconds are computed at plan time via `REAL_TO_GAME_TIME` in `recipeConstants.ts`.
+`melt` and `cook` require `minutes` (real-world); in-game wait seconds are computed at plan time via `REAL_TO_GAME_TIME` in `src/shared/recipeConstants.ts`.
 
-## Objects
+## Ingredients and tools
 
-Ingredients may include `amount` (`value` + `unit`) and `state` (`whole`, `chopped`, `diced`, `cooked`, `melted`, etc.).
+A recipe has two lists:
+
+- `ingredients`: each has `id`, `label`, `svg`, and optional `form`, `state`, `amount`, `color`, `properties`. `state` can be `whole`, `chopped`, `diced`, `cooked`, `melted`, etc.
+- `tools`: each is `{ "id": "<unique in this recipe>", "assetId": "<kitchen item id>" }`.
+  - `id` is the name the steps use, such as `bowl` or `bowl2`. Two tools can share an `assetId` as long as their ids differ.
+  - `assetId` must be one of the ids in `KITCHEN_ITEMS` (`src/shared/kitchenItems.ts`). It sets the tool's label and the SVG the UI draws.
+
+The compiler sets `kind` on each world object from the list it came from (`ingredient` or `tool`). Recipe JSON has no `kind` field and no `contentArea`. The compiler rejects duplicate ids across ingredients and tools.
+
+Action `tool`, `target`, `source`, and `subject` values are object ids, so a tool referenced by an action must be listed in `tools` by its `id`.
+
+`schemaVersion` is 3.
 
 ## Testing
 

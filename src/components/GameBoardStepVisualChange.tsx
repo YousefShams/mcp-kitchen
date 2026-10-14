@@ -1,5 +1,5 @@
 import { getRecipeObjectTransition } from '../stepFocus.ts';
-import type { CompiledRecipeStep } from '../types.ts';
+import type { CompiledRecipeStep } from '../shared/types.ts';
 import { RecipeObjectIcon } from './RecipeObjectIcon.tsx';
 
 type GameBoardStepVisualChangeProps = {

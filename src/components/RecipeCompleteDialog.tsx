@@ -1,4 +1,4 @@
-import type { RecipeProgram } from '../types.ts';
+import type { RecipeProgram } from '../shared/types.ts';
 import { GameDialog } from './GameDialog.tsx';
 import { RecipeObjectIcon } from './RecipeObjectIcon.tsx';
 

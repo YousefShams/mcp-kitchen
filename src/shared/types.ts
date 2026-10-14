@@ -1,6 +1,5 @@
 import * as v from 'valibot';
-import { CUT_SIZE, CUT_TECHNIQUE } from './recipeConstants.ts';
-
+import { KITCHEN_ITEMS, type KitchenItemId } from './kitchenItems.ts';
 /** Builds a Valibot picklist from a string-valued const object (single source of truth). */
 function picklistFrom<const T extends Record<string, string>>(values: T) {
   const options = Object.values(values) as [T[keyof T], ...T[keyof T][]];
@@ -62,34 +61,55 @@ export const RECIPE_EFFECT = {
   output: 'output',
 } as const;
 
-/** Object `kind` values; used in recipe JSON and typing. */
+/** Runtime object kinds. The compiler sets `kind` from which list the object came from in recipe JSON. */
 export const OBJECT_KIND = {
   ingredient: 'ingredient',
-  container: 'container',
   tool: 'tool',
 } as const;
+
+/** Cut technique on a `cut` action; drives the cut state and tap or swipe interaction. */
+export const CUT_TECHNIQUE = {
+  dice: 'dice',
+  chop: 'chop',
+  slice: 'slice',
+} as const;
+
+/** Cut size on a `cut` action; drives swipe count. */
+export const CUT_SIZE = {
+  small: 'small',
+  medium: 'medium',
+  large: 'large',
+} as const;
+
+/** Physical / presentation form on `RecipeObject.form` (not the same as `state`). */
+export const INGREDIENT_FORM = {
+  solid: 'solid',
+  liquid: 'liquid',
+  pieces: 'pieces',
+  folded: 'folded',
+  disc: 'disc',
+} as const;
+
+export type CutTechnique = (typeof CUT_TECHNIQUE)[keyof typeof CUT_TECHNIQUE];
+export type CutSize = (typeof CUT_SIZE)[keyof typeof CUT_SIZE];
+export type IngredientForm = (typeof INGREDIENT_FORM)[keyof typeof INGREDIENT_FORM];
 
 const ingredientStateSchema = picklistFrom(INGREDIENT_STATE);
 const cutTechniqueSchema = picklistFrom(CUT_TECHNIQUE);
 const cutSizeSchema = picklistFrom(CUT_SIZE);
 const objectKindSchema = picklistFrom(OBJECT_KIND);
+/** Tool ids in recipe JSON must be kitchen item ids. */
+const kitchenItemIdSchema = v.picklist(KITCHEN_ITEMS.map(item => item.id) as [KitchenItemId, ...KitchenItemId[]]);
+const ingredientFormSchema = picklistFrom(INGREDIENT_FORM);
 
 const amountSchema = v.object({
   value: v.number(),
   unit: v.string(),
 });
 
-const contentAreaSchema = v.object({
-  x: v.number(),
-  y: v.number(),
-  width: v.number(),
-  height: v.number(),
-  shape: v.string(),
-});
-
 const actionResultSchema = v.object({
   label: v.string(),
-  form: v.optional(v.string()),
+  form: v.optional(ingredientFormSchema),
   state: v.optional(ingredientStateSchema),
   color: v.optional(v.string()),
 });
@@ -97,23 +117,23 @@ const actionResultSchema = v.object({
 const mixOutputSchema = v.object({
   id: v.string(),
   label: v.string(),
-  kind: objectKindSchema,
-  form: v.optional(v.string()),
+  form: v.optional(ingredientFormSchema),
   state: v.optional(ingredientStateSchema),
   color: v.optional(v.string()),
   svg: v.string(),
 });
 
+/** Runtime object in the world. Tools have no `svg`; the UI draws them from their `assetId`. */
 export const recipeObjectSchema = v.object({
   id: v.string(),
   label: v.string(),
   kind: objectKindSchema,
-  svg: v.string(),
-  form: v.optional(v.string()),
+  svg: v.optional(v.string()),
+  assetId: v.optional(kitchenItemIdSchema),
+  form: v.optional(ingredientFormSchema),
   state: v.optional(ingredientStateSchema),
   amount: v.optional(amountSchema),
   color: v.optional(v.string()),
-  contentArea: v.optional(contentAreaSchema),
   location: v.optional(v.string()),
   properties: v.optional(v.record(v.string(), v.union([v.number(), v.string()]))),
 });
@@ -261,9 +281,31 @@ export const recipeStepSchema = v.object({
   interaction: v.optional(interactionSchema),
 });
 
+/** An ingredient as written in recipe JSON. `kind` is set by the compiler. */
+const recipeIngredientSchema = v.object({
+  id: v.string(),
+  label: v.string(),
+  svg: v.string(),
+  form: v.optional(ingredientFormSchema),
+  state: v.optional(ingredientStateSchema),
+  amount: v.optional(amountSchema),
+  color: v.optional(v.string()),
+  properties: v.optional(v.record(v.string(), v.union([v.number(), v.string()]))),
+});
+
+/**
+ * A tool as written in recipe JSON. `id` is unique within the recipe, so two bowls can be `bowl1` and `bowl2`.
+ * `assetId` is the kitchen item whose label and SVG the tool uses.
+ */
+const recipeToolSchema = v.object({
+  id: v.string(),
+  assetId: kitchenItemIdSchema,
+});
+
 export const recipeFileSchema = v.object({
   title: v.string(),
-  objects: v.pipe(v.array(recipeObjectSchema), v.minLength(1)),
+  ingredients: v.pipe(v.array(recipeIngredientSchema), v.minLength(1)),
+  tools: v.array(recipeToolSchema),
   steps: v.pipe(v.array(recipeStepSchema), v.minLength(1)),
   schemaVersion: v.optional(v.number()),
 });
@@ -287,16 +329,6 @@ export type ObjectKind = RecipeObject['kind'];
 export type RecipeInteractionType = RecipeInteraction['type'];
 export type RecipeEffectOp = RecipeEffect['op'];
 export type IngredientState = NonNullable<RecipeObject['state']>;
-
-export type { CutSize, CutTechnique, IngredientForm } from './recipeConstants.ts';
-export {
-  ACTION_DEFAULTS,
-  CUT_SIZE,
-  CUT_SWIPE_COUNT_BY_SIZE,
-  CUT_TECHNIQUE,
-  INGREDIENT_FORM,
-  REAL_TO_GAME_TIME,
-} from './recipeConstants.ts';
 
 /** One recipe step after compile, with derived effects and world snapshots. */
 export type CompiledRecipeStep = RecipeStep & {

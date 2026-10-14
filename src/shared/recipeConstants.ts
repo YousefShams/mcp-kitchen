@@ -1,25 +1,5 @@
-/** Shared recipe vocabulary and engine tuning. Import from here instead of string literals. */
-
-export const CUT_TECHNIQUE = {
-  dice: 'dice',
-  chop: 'chop',
-  slice: 'slice',
-} as const;
-
-export const CUT_SIZE = {
-  small: 'small',
-  medium: 'medium',
-  large: 'large',
-} as const;
-
-/** Physical / presentation form on `RecipeObject.form` (not the same as `state`). */
-export const INGREDIENT_FORM = {
-  solid: 'solid',
-  liquid: 'liquid',
-  pieces: 'pieces',
-  folded: 'folded',
-  disc: 'disc',
-} as const;
+/** Engine tuning for recipe planning. Recipe vocabulary (CUT_TECHNIQUE, CUT_SIZE, INGREDIENT_FORM) lives in types.ts. */
+import { CUT_SIZE, CUT_TECHNIQUE, type CutTechnique } from './types.ts';
 
 /** Maps recipe `minutes` (real-world) to in-game wait seconds at plan time. */
 export const REAL_TO_GAME_TIME = {
@@ -49,7 +29,3 @@ export const CUT_TECHNIQUES_USING_SWIPE: ReadonlySet<CutTechnique> = new Set([
   CUT_TECHNIQUE.dice,
   CUT_TECHNIQUE.slice,
 ]);
-
-export type CutTechnique = (typeof CUT_TECHNIQUE)[keyof typeof CUT_TECHNIQUE];
-export type CutSize = (typeof CUT_SIZE)[keyof typeof CUT_SIZE];
-export type IngredientForm = (typeof INGREDIENT_FORM)[keyof typeof INGREDIENT_FORM];
