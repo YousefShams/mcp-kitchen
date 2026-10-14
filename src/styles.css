@@ -577,16 +577,28 @@ button {
   box-shadow: 0 2px 0 var(--ink);
 }
 
-.json-editor {
-  width: 100%;
-  min-height: 16rem;
-  padding: 0.6rem;
-  font: 0.85rem/1.4 ui-monospace, monospace;
-  color: var(--ink);
-  background: var(--white);
-  border: 3px solid var(--ink);
+.recipe-choice-title,
+.recipe-choice-meta {
+  display: block;
+}
+
+.recipe-choice-meta {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.recipe-choice-new {
+  margin-right: 0.4rem;
+  padding: 0.05rem 0.4rem;
+  color: var(--white);
+  background: var(--green-deep);
   border-radius: var(--radius-sm);
-  resize: vertical;
+}
+
+.recipe-choice[data-selected='true'] {
+  background: var(--cream-deep);
 }
 
 .final-world {

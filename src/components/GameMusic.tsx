@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import musicSrc from '../assets/game-music.mp3';
 
-const MUSIC_SRC = '/audio/game-music.mp3';
+const MUSIC_SRC = musicSrc;
 
 export type GameMusicHandle = {
   play: () => void;

@@ -1,18 +1,18 @@
-import { RECIPE_EFFECT, RECIPE_EFFECT_OP, parseRecipeFile, recipeValidationMessage, type CompileResult, type Recipe, type RecipeObject, type RecipeProgram, type RecipeStep, type CompiledRecipeStep } from './types.ts';
+import { RECIPE_EFFECT, RECIPE_EFFECT_OP, RECIPE_INTERACTION, parseRecipeFile, recipeValidationMessage, type CompileResult, type Recipe, type RecipeObject, type RecipeProgram, type RecipeStep, type CompiledRecipeStep } from './types.ts';
 
 /**
- * Recipe compile: validate JSON, plan each step's before/after worlds,
- * and apply declared effects. SVG strings are accepted as-is (no allowlist or normalization).
+ * Recipe compile: validate JSON, check rules the schema cannot express, plan each step's
+ * before/after worlds, and apply declared effects. Pure: runs in the UI and on the server.
  */
 
 /** Public entry: parse unknown JSON into a program or return a failure message. */
 export function compileRecipe(candidate: unknown): CompileResult {
   const parsed = parseRecipeFile(candidate);
   if (!parsed.success) {
-    return { ok: false, failure: { message: recipeValidationMessage(parsed.issues) } };
+    return { ok: false, failure: { message: recipeValidationMessage(parsed.error) } };
   }
   try {
-    return { ok: true, program: buildRecipeProgram(parsed.output) };
+    return { ok: true, program: buildRecipeProgram(parsed.data) };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Invalid recipe';
     return { ok: false, failure: { message } };
@@ -66,7 +66,29 @@ function applyRecipeEffects(before: RecipeObject[], effects: RecipeStep['effects
   return world;
 }
 
+/** Rules the schema cannot express: unique object ids and a slider target the player can reach. */
+function assertRecipeRules(file: Recipe): void {
+  const seen = new Set<string>();
+  for (const object of file.objects) {
+    if (seen.has(object.id)) throw new Error(`Duplicate object id: ${object.id}`);
+    seen.add(object.id);
+  }
+  for (const step of file.steps) {
+    const interaction = step.interaction;
+    if (interaction.type !== RECIPE_INTERACTION.value) continue;
+    const { min, max, step: stepSize, target } = interaction;
+    if (min > max) throw new Error(`Step "${step.label}": min must be <= max`);
+    if (target < min || target > max) throw new Error(`Step "${step.label}": target ${target} is outside ${min}..${max}`);
+    const steps = (target - min) / stepSize;
+    if (Math.abs(steps - Math.round(steps)) > 1e-6) {
+      throw new Error(`Step "${step.label}": target ${target} is not reachable from ${min} in steps of ${stepSize}`);
+    }
+  }
+}
+
 function buildRecipeProgram(file: Recipe): RecipeProgram {
+  assertRecipeRules(file);
+
   const objects = file.objects.map(object => ({ ...object }));
 
   const recipe: Recipe = {

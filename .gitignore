@@ -6,3 +6,6 @@ dist/
 
 .DS_Store
 *.log
+
+# MCP server data (saved recipes)
+data/

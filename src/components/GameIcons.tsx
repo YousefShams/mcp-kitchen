@@ -20,15 +20,6 @@ export function BookIcon() {
   );
 }
 
-export function BracesIcon() {
-  return (
-    <svg {...ICON_PROPS}>
-      <path d="M9 4c-2 0-2 1-2 3v3c0 1-1 2-2 2 1 0 2 1 2 2v3c0 2 0 3 2 3" />
-      <path d="M15 4c2 0 2 1 2 3v3c0 1 1 2 2 2-1 0-2 1-2 2v3c0 2 0 3-2 3" />
-    </svg>
-  );
-}
-
 export function RestartIcon() {
   return (
     <svg {...ICON_PROPS}>

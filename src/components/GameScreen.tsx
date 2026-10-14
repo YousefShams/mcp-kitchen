@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import * as GameplaySession from '../gameplaySession.ts';
 import { focusedIdsOf } from '../stepFocus.ts';
-import type { GameplaySession as GameplaySessionState, RecipeProgram } from '../types.ts';
+import type { GameplaySession as GameplaySessionState, RecipeProgram, SavedRecipe } from '../types.ts';
 import { GameBoard } from './GameBoard.tsx';
 import { GameBoardDetailsPanel } from './GameBoardDetailsPanel.tsx';
 import { GameBoardRecipeSteps } from './GameBoardRecipeSteps.tsx';
@@ -10,26 +10,22 @@ import { GameTopBar } from './GameTopBar.tsx';
 import { GameBackground } from './GameBackground.tsx';
 import { GameMusic, type GameMusicHandle } from './GameMusic.tsx';
 import { RecipeCompleteDialog } from './RecipeCompleteDialog.tsx';
-import { RecipeJsonDialog } from './RecipeJsonDialog.tsx';
-import { RecipesOptionsDialog, type RecipeListEntry } from './RecipesOptionsDialog.tsx';
+import { SavedRecipesDialog } from "./SavedRecipesDialog.tsx";
 import { SideTabs } from './SideTabs.tsx';
-
-export type GamePanel = 'recipes' | 'recipeJson';
 
 type GameScreenProps = {
   program: RecipeProgram | null;
   gameplaySession: GameplaySessionState;
   done: boolean;
-  isLoadingRecipe: boolean;
-  recipeEntries: RecipeListEntry[];
-  recipeJsonText: string;
-  openPanel: GamePanel | null;
+  loaded: boolean;
+  recipes: SavedRecipe[];
+  highlightedId: string | null;
+  selectedId: string | null;
+  recipesOpen: boolean;
   loadError: string | null;
-  onOpenPanel: (panel: GamePanel) => void;
-  onClosePanel: () => void;
-  onSelectRecipe: (file: string) => void;
-  onRecipeJsonChange: (text: string) => void;
-  onLoadRecipeJson: () => void;
+  onOpenRecipes: () => void;
+  onCloseRecipes: () => void;
+  onSelectRecipe: (id: string) => void;
   onPerform: () => void;
   onSliderChange: (value: number) => void;
   onStartOver: () => void;
@@ -40,16 +36,15 @@ export function GameScreen({
   program,
   gameplaySession,
   done,
-  isLoadingRecipe,
-  recipeEntries,
-  recipeJsonText,
-  openPanel,
+  loaded,
+  recipes,
+  highlightedId,
+  selectedId,
+  recipesOpen,
   loadError,
-  onOpenPanel,
-  onClosePanel,
+  onOpenRecipes,
+  onCloseRecipes,
   onSelectRecipe,
-  onRecipeJsonChange,
-  onLoadRecipeJson,
   onPerform,
   onSliderChange,
   onStartOver,
@@ -80,11 +75,7 @@ export function GameScreen({
         />
 
         <div className="game-main">
-          <SideTabs
-            onOpenRecipes={() => onOpenPanel('recipes')}
-            onOpenRecipeJson={() => onOpenPanel('recipeJson')}
-            onStartOver={onStartOver}
-          />
+          <SideTabs onOpenRecipes={onOpenRecipes} onStartOver={onStartOver} />
 
           {program ? (
             <GameBoard title={program.recipe.title}>
@@ -99,7 +90,11 @@ export function GameScreen({
           ) : (
             <GameBoard title="Kitchen">
               <p className="board-empty">
-                {isLoadingRecipe ? 'Loading recipe…' : 'Pick a recipe from the side tabs.'}
+                {!loaded
+                  ? 'Loading recipes…'
+                  : recipes.length === 0
+                    ? 'No saved recipes yet. Ask the assistant to create one.'
+                    : 'Pick a recipe from the side tabs.'}
               </p>
             </GameBoard>
           )}
@@ -109,22 +104,15 @@ export function GameScreen({
       </div>
 
       {/* Completion first so a dialog opened from it (recipes) stacks on top. */}
-      {program && done && (
-        <RecipeCompleteDialog
-          program={program}
-          onStartOver={onStartOver}
-          onChooseRecipe={() => onOpenPanel('recipes')}
-        />
-      )}
-      {openPanel === 'recipes' && (
-        <RecipesOptionsDialog entries={recipeEntries} onSelectFile={onSelectRecipe} onClose={onClosePanel} />
-      )}
-      {openPanel === 'recipeJson' && (
-        <RecipeJsonDialog
-          value={recipeJsonText}
-          onChange={onRecipeJsonChange}
-          onLoad={onLoadRecipeJson}
-          onClose={onClosePanel}
+      {program && done && <RecipeCompleteDialog program={program} onStartOver={onStartOver} onChooseRecipe={onOpenRecipes} />}
+      {recipesOpen && (
+        <SavedRecipesDialog
+          recipes={recipes}
+          loaded={loaded}
+          highlightedId={highlightedId}
+          selectedId={selectedId}
+          onSelect={onSelectRecipe}
+          onClose={onCloseRecipes}
         />
       )}
 
