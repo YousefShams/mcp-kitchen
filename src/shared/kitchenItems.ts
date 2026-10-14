@@ -54,9 +54,12 @@ export function kitchenItemLabel(id: KitchenItemId): string {
  * `items` are icons drawn on top. Items without a contents group ignore `layers`, and items without an
  * ITEM_SLOTS entry skip their icons.
  */
+/** One liquid layer: a `#rrggbb` color and an opacity from 0 to 1 (missing means fully opaque). */
+export type LiquidLayer = { color: string; opacity?: number };
+
 export type KitchenFill =
   | { filled: false }
-  | { filled: true; layers?: readonly string[]; items?: readonly ItemIcon[] };
+  | { filled: true; layers?: readonly LiquidLayer[]; items?: readonly ItemIcon[] };
 
 export const SVG_SOURCES: Record<KitchenItemId, string> = {
   stove,

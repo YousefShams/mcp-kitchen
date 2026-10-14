@@ -16,6 +16,8 @@ export const ACTION_DEFAULTS = {
   squeezeTapCount: 3,
   cutTapCountChop: 4,
   cutTapCountOther: 3,
+  /** Opacity of liquids left in a container after cooking (0 to 1). */
+  cookLiquidOpacity: 0.5,
 } as const;
 
 export const CUT_SWIPE_COUNT_BY_SIZE: Record<(typeof CUT_SIZE)[keyof typeof CUT_SIZE], number> = {

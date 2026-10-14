@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { OBJECT_KIND, type RecipeObject } from '../shared/types.ts';
-import { containerContentsOf } from '../containerContents.ts';
 import { RecipeObjectIcon } from './RecipeObjectIcon.tsx';
 
 type GameIngredientsRowProps = {
@@ -27,18 +26,15 @@ export function GameIngredientsRow({ items, focusedIds }: GameIngredientsRowProp
 
   return (
     <ul className="ingredient-tray" ref={trayRef}>
-      {ordered.map(object => {
-        const contents = object.kind === OBJECT_KIND.tool ? containerContentsOf(object, items) : null;
-        return (
-          <li key={object.id} className="object-chip" data-focused={focusedIds.has(object.id)}>
-            <RecipeObjectIcon object={object} size={56} fill={contents?.fill} />
-            <span>{object.label}</span>
-            {contents && contents.labels.length > 0 && (
-              <span className="object-contents">{contents.labels.join(', ')}</span>
-            )}
-          </li>
-        );
-      })}
+      {ordered.map(object => (
+        <li key={object.id} className="object-chip" data-focused={focusedIds.has(object.id)}>
+          <RecipeObjectIcon object={object} size={56} />
+          <span>{object.label}</span>
+          {object.kind === OBJECT_KIND.tool && object.insideLabels && object.insideLabels.length > 0 && (
+            <span className="object-contents">{object.insideLabels.join(', ')}</span>
+          )}
+        </li>
+      ))}
     </ul>
   );
 }

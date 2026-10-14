@@ -1,4 +1,4 @@
-import { SVG_SOURCES, type KitchenFill, type KitchenItemId } from './kitchenItems.ts';
+import { SVG_SOURCES, type KitchenFill, type KitchenItemId, type LiquidLayer } from './kitchenItems.ts';
 
 /** One ingredient icon, drawn from its own SVG. */
 export type ItemIcon = { svg: string };
@@ -40,17 +40,16 @@ const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 export const MAX_ITEM_ICONS = 5;
 
-// Fractions of the slot for up to five icons. Fixed positions keep the same contents looking the same.
-const SCATTER: readonly (readonly [number, number])[] = [
-  [0.5, 0.5],
-  [0.25, 0.27],
-  [0.75, 0.27],
-  [0.25, 0.73],
-  [0.75, 0.73],
-];
+// Grid of cells for each icon count, filled in reading order. One icon takes the whole slot, and more
+// icons split it into equal cells: two take halves, four take quarters.
+function gridFor(count: number): { cols: number; rows: number } {
+  if (count <= 3) return { cols: count, rows: 1 };
+  if (count === 4) return { cols: 2, rows: 2 };
+  return { cols: 3, rows: 2 };
+}
 
-// Icon size as a share of the slot's shorter side.
-const ICON_SCALE = 0.42;
+// When several icons share the slot, each icon uses this share of its cell. The rest is the gap between icons.
+const SHARED_ICON_SCALE = 0.9;
 
 /** Turns an ingredient's SVG into a nested `<svg>` placed at (x, y) with the given size. */
 function nestedSvg(svg: string, x: string, y: string, size: string): string | null {
@@ -64,20 +63,25 @@ function nestedSvg(svg: string, x: string, y: string, size: string): string | nu
 }
 
 /**
- * Markup for icons scattered inside a slot. Icons past MAX_ITEM_ICONS are skipped with a warning,
- * and so are icons whose SVG has no `<svg>` element.
+ * Markup for icons laid out in equal cells inside a slot. One icon fills the slot, and more share it.
+ * Icons past MAX_ITEM_ICONS are skipped with a warning, and so are icons whose SVG has no `<svg>` element.
  */
 export function contentsMarkup(icons: readonly ItemIcon[], slot: ItemSlot): string {
   if (icons.length > MAX_ITEM_ICONS) {
     console.warn(`Showing ${MAX_ITEM_ICONS} of ${icons.length} icons; the rest are skipped.`);
   }
-  const size = Math.min(slot.width, slot.height) * ICON_SCALE;
-  return icons
-    .slice(0, MAX_ITEM_ICONS)
+  const shown = icons.slice(0, MAX_ITEM_ICONS);
+  if (shown.length === 0) return '';
+
+  const { cols, rows } = gridFor(shown.length);
+  const cellWidth = slot.width / cols;
+  const cellHeight = slot.height / rows;
+  const scale = shown.length === 1 ? 1 : SHARED_ICON_SCALE;
+  const size = Math.min(cellWidth, cellHeight) * scale;
+  return shown
     .map((icon, index) => {
-      const [fx, fy] = SCATTER[index] ?? [0.5, 0.5];
-      const cx = slot.x + fx * slot.width;
-      const cy = slot.y + fy * slot.height;
+      const cx = slot.x + ((index % cols) + 0.5) * cellWidth;
+      const cy = slot.y + (Math.floor(index / cols) + 0.5) * cellHeight;
       const nested = nestedSvg(icon.svg, (cx - size / 2).toFixed(2), (cy - size / 2).toFixed(2), size.toFixed(2));
       if (nested) return nested;
       console.warn('Skipping an icon whose SVG has no <svg> element.');
@@ -90,18 +94,21 @@ export function contentsMarkup(icons: readonly ItemIcon[], slot: ItemSlot): stri
  * Splits the liquid area into equal bands, one per layer, bottom layer first. The bands are clipped to the
  * silhouette. Layers with an invalid color are skipped with a warning. Returns '' when no layer is left.
  */
-function liquidMarkup(layers: readonly string[], area: ItemSlot, silhouette: string): string {
-  const valid = layers.filter(color => {
-    if (HEX_COLOR.test(color)) return true;
-    console.warn(`Skipping liquid layer "${color}": needs a #rrggbb color.`);
+function liquidMarkup(layers: readonly LiquidLayer[], area: ItemSlot, silhouette: string): string {
+  const valid = layers.filter(layer => {
+    if (HEX_COLOR.test(layer.color)) return true;
+    console.warn(`Skipping liquid layer "${layer.color}": needs a #rrggbb color.`);
     return false;
   });
   if (valid.length === 0) return '';
   const bandHeight = area.height / valid.length;
+  // The container's root <svg> sets stroke, which bands would inherit and draw as an ink line on every
+  // edge. stroke="none" keeps the bands to their fill only.
   const bands = valid
-    .map((color, index) => {
+    .map((layer, index) => {
       const y = area.y + area.height - (index + 1) * bandHeight;
-      return `<rect x="${area.x}" y="${y.toFixed(2)}" width="${area.width}" height="${bandHeight.toFixed(2)}" fill="${color}"/>`;
+      const opacity = layer.opacity !== undefined && layer.opacity < 1 ? ` fill-opacity="${layer.opacity}"` : '';
+      return `<rect x="${area.x}" y="${y.toFixed(2)}" width="${area.width}" height="${bandHeight.toFixed(2)}" fill="${layer.color}"${opacity} stroke="none"/>`;
     })
     .join('');
   return `<clipPath id="liquid">${silhouette}</clipPath><g clip-path="url(#liquid)">${bands}</g>`;

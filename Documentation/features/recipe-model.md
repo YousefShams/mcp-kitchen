@@ -35,9 +35,11 @@ Optional `interaction` overrides the default from the action registry.
 
 ## Actions
 
-Supported `action.type` values: `cut`, `crack`, `transfer`, `mix`, `measure`, `heat`, `melt`, `cook`, `fold`, `squeeze`.
+Supported `action.type` values: `cut`, `crack`, `transfer`, `mix`, `measure`, `heat`, `melt`, `cook`, `squeeze`.
 
 `melt` and `cook` require `minutes` (real-world); in-game wait seconds are computed at plan time via `REAL_TO_GAME_TIME` in `src/shared/recipeConstants.ts`.
+
+`cook` also fades every other liquid in the same container (for example melted butter in the pan) by setting its `opacity` to `ACTION_DEFAULTS.cookLiquidOpacity` (0.5). The liquid stays in the world and still takes its share of the container, but it is drawn faded.
 
 ## Ingredients and tools
 
@@ -49,6 +51,8 @@ A recipe has two lists:
   - `assetId` must be one of the ids in `KITCHEN_ITEMS` (`src/shared/kitchenItems.ts`). It sets the tool's label and the SVG the UI draws.
 
 The compiler sets `kind` on each world object from the list it came from (`ingredient` or `tool`). Recipe JSON has no `kind` field and no `contentArea`. The compiler rejects duplicate ids across ingredients and tools.
+
+**`RecipeObject`** (in `types.ts`) is the full counter shape after compile: recipe fields plus `kind`, runtime fields (`location`, `opacity`, … from effects), and on tools `fill` / `insideLabels` from `withContainerPresentation`. Those runtime and presentation fields are not part of `recipeIngredientSchema` / `recipeToolSchema`. Valibot only validates merge `output` payloads via an internal `mergeEffectOutputSchema` on derived effects.
 
 Action `tool`, `target`, `source`, and `subject` values are object ids, so a tool referenced by an action must be listed in `tools` by its `id`.
 

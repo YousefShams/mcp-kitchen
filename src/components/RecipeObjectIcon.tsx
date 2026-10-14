@@ -5,9 +5,10 @@ import { OBJECT_KIND, type RecipeObject } from '../shared/types.ts';
 const hrefCache = new Map<string, string>();
 
 export function RecipeObjectIcon({ object, size = 72, fill }: { object: RecipeObject; size?: number; fill?: KitchenFill }) {
+  const toolFill = object.kind === OBJECT_KIND.tool ? (fill ?? object.fill) : undefined;
   return (
     <img
-      src={svgHref(objectSvg(object, fill))}
+      src={svgHref(objectSvg(object, toolFill))}
       alt=""
       width={size}
       height={size}

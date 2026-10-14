@@ -1,3 +1,4 @@
+import { withContainerPresentation } from './containerContents.ts';
 import { resolveAction } from './recipeActionPlanner.ts';
 import { kitchenItemLabel } from './shared/kitchenItems.ts';
 import {
@@ -118,12 +119,12 @@ function buildRecipeProgram(file: Recipe): RecipeProgram {
     schemaVersion: file.schemaVersion ?? 3,
   };
 
-  let world = structuredClone(objects);
+  let world = withContainerPresentation(structuredClone(objects));
   const steps: CompiledRecipeStep[] = [];
 
   for (const fileStep of file.steps) {
     const { effects, interaction } = resolveStepEffectsAndInteraction(fileStep, world);
-    const after = applyRecipeEffects(world, effects);
+    const after = withContainerPresentation(applyRecipeEffects(world, effects));
     const compiledStep: CompiledRecipeStep = {
       id: fileStep.id,
       label: fileStep.label,

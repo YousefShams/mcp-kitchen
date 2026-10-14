@@ -19,9 +19,7 @@ export function resolveAction(action: RecipeAction, world: RecipeObject[]): Reso
     case RECIPE_ACTION.melt:
       return planMelt(action);
     case RECIPE_ACTION.cook:
-      return planCook(action);
-    case RECIPE_ACTION.fold:
-      return planFold(action);
+      return planCook(action, world);
     case RECIPE_ACTION.squeeze:
       return planSqueeze(action);
     default:
@@ -107,7 +105,6 @@ type MeasureAction = Extract<RecipeAction, { type: typeof RECIPE_ACTION.measure 
 type HeatAction = Extract<RecipeAction, { type: typeof RECIPE_ACTION.heat }>;
 type MeltAction = Extract<RecipeAction, { type: typeof RECIPE_ACTION.melt }>;
 type CookAction = Extract<RecipeAction, { type: typeof RECIPE_ACTION.cook }>;
-type FoldAction = Extract<RecipeAction, { type: typeof RECIPE_ACTION.fold }>;
 type SqueezeAction = Extract<RecipeAction, { type: typeof RECIPE_ACTION.squeeze }>;
 
 function planCut(action: CutAction, world: RecipeObject[]): ResolvedAction {
@@ -278,39 +275,32 @@ function planMelt(action: MeltAction): ResolvedAction {
   };
 }
 
-function planCook(action: CookAction): ResolvedAction {
+function planCook(action: CookAction, world: RecipeObject[]): ResolvedAction {
+  const source = getObject(world, action.source);
+  // Other liquids in the same container are cooked too, so they are drawn faded.
+  const liquidsInside = world.filter(
+    object =>
+      object.id !== source.id &&
+      object.form === INGREDIENT_FORM.liquid &&
+      source.location !== undefined &&
+      object.location === source.location,
+  );
+  const effects: RecipeEffect[] = liquidsInside.map(liquid => ({
+    op: RECIPE_EFFECT_OP.change,
+    object: liquid.id,
+    values: { opacity: ACTION_DEFAULTS.cookLiquidOpacity },
+  }));
+  effects.push({
+    op: RECIPE_EFFECT_OP.change,
+    object: action.source,
+    values: changeValuesFromResult(action.result, { state: INGREDIENT_STATE.cooked }),
+  });
   return {
-    effects: [
-      {
-        op: RECIPE_EFFECT_OP.change,
-        object: action.source,
-        values: changeValuesFromResult(action.result, { state: INGREDIENT_STATE.cooked }),
-      },
-    ],
+    effects,
     interaction: {
       type: RECIPE_INTERACTION.wait,
       subject: action.source,
       seconds: waitSeconds(action.minutes),
-    },
-  };
-}
-
-function planFold(action: FoldAction): ResolvedAction {
-  return {
-    effects: [
-      {
-        op: RECIPE_EFFECT_OP.change,
-        object: action.source,
-        values: changeValuesFromResult(action.result, {
-          form: INGREDIENT_FORM.folded,
-          state: INGREDIENT_STATE.folded,
-        }),
-      },
-    ],
-    interaction: {
-      type: RECIPE_INTERACTION.drag,
-      source: action.source,
-      target: action.target ?? action.source,
     },
   };
 }

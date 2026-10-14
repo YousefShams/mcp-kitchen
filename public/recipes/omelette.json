@@ -180,22 +180,8 @@
     },
     {
       "id": "step_9",
-      "label": "Fold",
-      "hint": "Drag the omelette onto the folded shape.",
-      "action": {
-        "type": "fold",
-        "source": "batter",
-        "result": {
-          "label": "Folded omelette",
-          "form": "folded",
-          "state": "folded"
-        }
-      }
-    },
-    {
-      "id": "step_10",
       "label": "Serve",
-      "hint": "Drag the folded omelette onto the plate.",
+      "hint": "Drag the omelette onto the plate.",
       "action": {
         "type": "transfer",
         "source": "batter",

@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { KITCHEN_ITEMS, type KitchenItemId } from './kitchenItems.ts';
+import { KITCHEN_ITEMS, type KitchenFill, type KitchenItemId } from './kitchenItems.ts';
 /** Builds a Valibot picklist from a string-valued const object (single source of truth). */
 function picklistFrom<const T extends Record<string, string>>(values: T) {
   const options = Object.values(values) as [T[keyof T], ...T[keyof T][]];
@@ -26,7 +26,6 @@ export const RECIPE_ACTION = {
   heat: 'heat',
   melt: 'melt',
   cook: 'cook',
-  fold: 'fold',
   squeeze: 'squeeze',
 } as const;
 
@@ -39,7 +38,6 @@ export const INGREDIENT_STATE = {
   cracked: 'cracked',
   cooked: 'cooked',
   melted: 'melted',
-  folded: 'folded',
   liquid: 'liquid',
   mixed: 'mixed',
 } as const;
@@ -86,7 +84,6 @@ export const INGREDIENT_FORM = {
   solid: 'solid',
   liquid: 'liquid',
   pieces: 'pieces',
-  folded: 'folded',
   disc: 'disc',
 } as const;
 
@@ -123,8 +120,8 @@ const mixOutputSchema = v.object({
   svg: v.string(),
 });
 
-/** Runtime object in the world. Tools have no `svg`; the UI draws them from their `assetId`. */
-export const recipeObjectSchema = v.object({
+/** Validates `merge` effect `output` from the action planner (not full recipe-file or world shape). */
+const mergeEffectOutputSchema = v.object({
   id: v.string(),
   label: v.string(),
   kind: objectKindSchema,
@@ -134,8 +131,9 @@ export const recipeObjectSchema = v.object({
   state: v.optional(ingredientStateSchema),
   amount: v.optional(amountSchema),
   color: v.optional(v.string()),
-  location: v.optional(v.string()),
   properties: v.optional(v.record(v.string(), v.union([v.number(), v.string()]))),
+  location: v.optional(v.string()),
+  opacity: v.optional(v.number()),
 });
 
 export const interactionSchema = v.variant('type', [
@@ -193,7 +191,7 @@ export const effectSchema = v.variant('op', [
   v.object({
     op: v.literal(RECIPE_EFFECT_OP.merge),
     objects: v.pipe(v.array(v.string()), v.minLength(1)),
-    output: recipeObjectSchema,
+    output: mergeEffectOutputSchema,
   }),
 ]);
 
@@ -259,12 +257,6 @@ export const actionSchema = v.variant('type', [
     result: actionResultSchema,
   }),
   v.object({
-    type: v.literal(RECIPE_ACTION.fold),
-    source: v.string(),
-    target: v.optional(v.string()),
-    result: actionResultSchema,
-  }),
-  v.object({
     type: v.literal(RECIPE_ACTION.squeeze),
     source: v.string(),
     target: v.string(),
@@ -282,7 +274,7 @@ export const recipeStepSchema = v.object({
 });
 
 /** An ingredient as written in recipe JSON. `kind` is set by the compiler. */
-const recipeIngredientSchema = v.object({
+export const recipeIngredientSchema = v.object({
   id: v.string(),
   label: v.string(),
   svg: v.string(),
@@ -297,7 +289,7 @@ const recipeIngredientSchema = v.object({
  * A tool as written in recipe JSON. `id` is unique within the recipe, so two bowls can be `bowl1` and `bowl2`.
  * `assetId` is the kitchen item whose label and SVG the tool uses.
  */
-const recipeToolSchema = v.object({
+export const recipeToolSchema = v.object({
   id: v.string(),
   assetId: kitchenItemIdSchema,
 });
@@ -310,7 +302,34 @@ export const recipeFileSchema = v.object({
   schemaVersion: v.optional(v.number()),
 });
 
-export type RecipeObject = v.InferOutput<typeof recipeObjectSchema>;
+export type RecipeIngredient = v.InferOutput<typeof recipeIngredientSchema>;
+export type RecipeTool = v.InferOutput<typeof recipeToolSchema>;
+
+export type ObjectKind = (typeof OBJECT_KIND)[keyof typeof OBJECT_KIND];
+export type IngredientState = (typeof INGREDIENT_STATE)[keyof typeof INGREDIENT_STATE];
+
+/** Counter object after compile. Not the same as recipe JSON: includes `kind`, runtime fields, and tool presentation. */
+export type RecipeObject = {
+  id: string;
+  label: string;
+  kind: ObjectKind;
+  svg?: string;
+  assetId?: KitchenItemId;
+  form?: IngredientForm;
+  state?: IngredientState;
+  amount?: { value: number; unit: string };
+  color?: string;
+  /** From recipe JSON and/or `change` effects (for example heat). */
+  properties?: Record<string, number | string>;
+  /** Set by move/merge during compile simulation; not authored on ingredients in JSON. */
+  location?: string;
+  /** Set by effects such as cook; liquids in a container may draw faded. Missing means fully opaque. */
+  opacity?: number;
+  /** Compile-time bowl/pan artwork; tools only. */
+  fill?: KitchenFill;
+  /** Names of ingredients inside a tool; tools only. */
+  insideLabels?: string[];
+};
 export type RecipeInteraction = v.InferOutput<typeof interactionSchema>;
 export type RecipeEffect = v.InferOutput<typeof effectSchema>;
 export type RecipeAction = v.InferOutput<typeof actionSchema>;
@@ -325,10 +344,8 @@ export type StirInteraction = Extract<RecipeInteraction, { type: typeof RECIPE_I
 export type ValueInteraction = Extract<RecipeInteraction, { type: typeof RECIPE_INTERACTION.value }>;
 export type WaitInteraction = Extract<RecipeInteraction, { type: typeof RECIPE_INTERACTION.wait }>;
 
-export type ObjectKind = RecipeObject['kind'];
 export type RecipeInteractionType = RecipeInteraction['type'];
 export type RecipeEffectOp = RecipeEffect['op'];
-export type IngredientState = NonNullable<RecipeObject['state']>;
 
 /** One recipe step after compile, with derived effects and world snapshots. */
 export type CompiledRecipeStep = RecipeStep & {

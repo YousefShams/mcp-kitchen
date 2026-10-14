@@ -24,31 +24,42 @@ export function getRecipeObjectBeforeAndAfter(step: CompiledRecipeStep): {
 } {
   const objectId = stepObjectIdOf(step.interaction);
   const before = step.before.find(object => object.id === objectId);
-  const after =
-    step.after.find(object => object.id === objectId) ??
+  const after = step.after.find(object => object.id === objectId) ??
     step.after.find(object => !step.before.some(previous => previous.id === object.id));
   return { before, after };
 }
 
+/** One side of a step visual: the object to draw (container fill is on the object from compile). */
+export type StepPicture = { object: RecipeObject; world: readonly RecipeObject[] };
+
 /**
- * What the step visibly does. With a target that is not the step's object (for example eggs
- * into the bowl), `from` is the object and `to` is the target. Otherwise `to` is the object's
- * changed look after the step (for example "Butter" → "Melted butter"), or none if nothing
- * visible changed (for example a stove setting).
+ * Returns before/after images of the object and its container (if any).
+ * No 'to' image if there's no visible change or container.
  */
 export function getRecipeObjectTransition(step: CompiledRecipeStep): {
-  from: RecipeObject | undefined;
-  to: RecipeObject | undefined;
+  from: StepPicture | undefined;
+  to: StepPicture | undefined;
 } {
-  const { before, after } = getRecipeObjectBeforeAndAfter(step);
-  const targetId = targetIdOf(step.interaction);
   const objectId = stepObjectIdOf(step.interaction);
+  const targetId = targetIdOf(step.interaction);
+  const { before, after } = getRecipeObjectBeforeAndAfter(step);
 
-  if (targetId && targetId !== objectId) {
-    return { from: before, to: step.before.find(object => object.id === targetId) };
-  }
+  // Where the object is. Before the step, only its location counts. After the step, a target
+  // container counts when the object has no location (for example eggs cracked into the bowl).
+  const placeBeforeId = before?.location;
+  const placeAfterId = after?.location ?? (targetId && targetId !== objectId ? targetId : undefined);
+
+  const fromPlace = placeBeforeId ? step.before.find(object => object.id === placeBeforeId) : undefined;
+  const from = fromPlace ?? before;
+
+  const toPlace = placeAfterId ? step.after.find(object => object.id === placeAfterId) : undefined;
   const changed = after !== undefined && after.label !== before?.label;
-  return { from: before, to: changed ? after : undefined };
+  const toObject = toPlace ?? (changed ? after : undefined);
+
+  return {
+    from: from ? { object: from, world: step.before } : undefined,
+    to: toObject ? { object: toObject, world: step.after } : undefined,
+  };
 }
 
 /** The object a step is about: the source for drag and stir, the subject otherwise. */

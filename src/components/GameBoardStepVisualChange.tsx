@@ -1,5 +1,4 @@
-import { containerFillOf } from '../containerContents.ts';
-import { getRecipeObjectTransition } from '../stepFocus.ts';
+import { getRecipeObjectTransition } from '../recipeStepVisuals.ts';
 import type { CompiledRecipeStep } from '../shared/types.ts';
 import { RecipeObjectIcon } from './RecipeObjectIcon.tsx';
 
@@ -7,7 +6,7 @@ type GameBoardStepVisualChangeProps = {
   step: CompiledRecipeStep;
 };
 
-/** Shows what the step does: object → target (or object → changed look), each with its label. */
+/** Shows what the step does: the container or object before, then after, each with its label. */
 export function GameBoardStepVisualChange({ step }: GameBoardStepVisualChangeProps) {
   const { from, to } = getRecipeObjectTransition(step);
   if (!from) return null;
@@ -15,15 +14,15 @@ export function GameBoardStepVisualChange({ step }: GameBoardStepVisualChangePro
   return (
     <div className="step-transform">
       <figure>
-        <RecipeObjectIcon object={from} size={84} fill={containerFillOf(from, step.before)} />
-        <figcaption>{from.label}</figcaption>
+        <RecipeObjectIcon object={from.object} size={84} />
+        <figcaption>{from.object.label}</figcaption>
       </figure>
       {to && (
         <>
           <span className="step-arrow" aria-hidden="true">→</span>
           <figure>
-            <RecipeObjectIcon object={to} size={84} fill={containerFillOf(to, step.before)} />
-            <figcaption>{to.label}</figcaption>
+            <RecipeObjectIcon object={to.object} size={84} />
+            <figcaption>{to.object.label}</figcaption>
           </figure>
         </>
       )}
