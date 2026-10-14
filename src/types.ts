@@ -33,6 +33,12 @@ export const OBJECT_KIND = {
   tool: 'tool',
 } as const;
 
+/** Object `icon.kind` values; emoji or inline SVG markup. */
+export const OBJECT_ICON_KIND = {
+  emoji: 'emoji',
+  svg: 'svg',
+} as const;
+
 /** Size limits keep LLM-generated recipes small. They are also published in the tool's JSON Schema. */
 export const RECIPE_LIMITS = {
   titleMax: 80,
@@ -41,6 +47,7 @@ export const RECIPE_LIMITS = {
   objectsMax: 40,
   stepsMax: 60,
   svgMax: 20000,
+  emojiMax: 32,
 } as const;
 
 const objectKindSchema = z.enum([
@@ -62,21 +69,51 @@ const contentAreaSchema = z.object({
   shape: z.string(),
 });
 
-export const recipeObjectSchema = z.object({
-  id: z.string().min(1).max(RECIPE_LIMITS.labelMax),
-  label: z.string().min(1).max(RECIPE_LIMITS.labelMax),
-  kind: objectKindSchema,
-  svg: z
-    .string()
-    .max(RECIPE_LIMITS.svgMax)
-    .regex(/^\s*<svg[\s>]/i, 'svg must be an inline <svg> element'),
-  form: z.string().optional(),
-  amount: amountSchema.optional(),
-  color: z.string().optional(),
-  contentArea: contentAreaSchema.optional(),
-  location: z.string().optional(),
-  properties: z.record(z.string(), z.union([z.number(), z.string()])).optional(),
-});
+const svgIconValueSchema = z
+  .string()
+  .max(RECIPE_LIMITS.svgMax)
+  .regex(/^\s*<svg[\s>]/i, 'icon.value must be an inline <svg> element when kind is svg');
+
+const emojiIconValueSchema = z
+  .string()
+  .min(1)
+  .max(RECIPE_LIMITS.emojiMax)
+  .refine(value => !/^\s*</.test(value), 'icon.value must be an emoji, not markup, when kind is emoji');
+
+export const recipeObjectIconSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal(OBJECT_ICON_KIND.emoji),
+    value: emojiIconValueSchema,
+  }),
+  z.object({
+    kind: z.literal(OBJECT_ICON_KIND.svg),
+    value: svgIconValueSchema,
+  }),
+]);
+
+export const recipeObjectSchema = z
+  .object({
+    id: z.string().min(1).max(RECIPE_LIMITS.labelMax),
+    label: z.string().min(1).max(RECIPE_LIMITS.labelMax),
+    kind: objectKindSchema,
+    icon: recipeObjectIconSchema,
+    form: z.string().optional(),
+    amount: amountSchema.optional(),
+    color: z.string().optional(),
+    contentArea: contentAreaSchema.optional(),
+    location: z.string().optional(),
+    properties: z.record(z.string(), z.union([z.number(), z.string()])).optional(),
+  })
+  .superRefine((object, context) => {
+    // Emoji tends to show the food a container holds, or a related item, so containers and tools always get an SVG.
+    if (object.kind !== OBJECT_KIND.ingredient && object.icon.kind !== OBJECT_ICON_KIND.svg) {
+      context.addIssue({
+        code: 'custom',
+        path: ['icon', 'kind'],
+        message: `${object.kind} objects must use an svg icon, not emoji`,
+      });
+    }
+  });
 
 export const interactionSchema = z.discriminatedUnion('type', [
   z.object({
@@ -158,6 +195,7 @@ export const recipeListResultSchema = z.object({
   savedRecipeId: z.string().optional(),
 });
 
+export type RecipeObjectIcon = z.infer<typeof recipeObjectIconSchema>;
 export type RecipeObject = z.infer<typeof recipeObjectSchema>;
 export type RecipeInteraction = z.infer<typeof interactionSchema>;
 export type RecipeEffect = z.infer<typeof effectSchema>;

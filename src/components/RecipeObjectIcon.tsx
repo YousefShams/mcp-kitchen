@@ -1,4 +1,5 @@
 import type { RecipeObject } from '../types.ts';
+import { OBJECT_ICON_KIND } from '../types.ts';
 
 const hrefCache = new Map<string, string>();
 
@@ -13,9 +14,21 @@ function svgHref(source: string, foreground = '#1a1a1a'): string {
 }
 
 export function RecipeObjectIcon({ object, size = 72 }: { object: RecipeObject; size?: number }) {
+  if (object.icon.kind === OBJECT_ICON_KIND.emoji) {
+    return (
+      <span
+        className="object-icon"
+        style={{ display: 'block', width: size, height: size, fontSize: size * 0.72, lineHeight: `${size}px`, textAlign: 'center' }}
+        aria-hidden
+      >
+        {object.icon.value}
+      </span>
+    );
+  }
+
   return (
     <img
-      src={svgHref(object.svg)}
+      src={svgHref(object.icon.value)}
       alt=""
       width={size}
       height={size}
