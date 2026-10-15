@@ -86,6 +86,7 @@ export const INGREDIENT_FORM = {
   liquid: 'liquid',
   pieces: 'pieces',
   disc: 'disc',
+  powder: 'powder',
 } as const;
 
 export type CutTechnique = (typeof CUT_TECHNIQUE)[keyof typeof CUT_TECHNIQUE];
@@ -101,6 +102,12 @@ const kitchenItemIdSchema = v.picklist(KITCHEN_ITEMS.map(item => item.id) as [Ki
 const ingredientFormSchema = picklistFrom(INGREDIENT_FORM);
 const ingredientEmojiSchema = v.pipe(v.string(), v.emoji());
 
+/** Ingredient and mix colors: `#rrggbb`. */
+export const hexColorSchema = v.pipe(
+  v.string(),
+  v.regex(/^#[0-9a-fA-F]{6}$/, 'color must be a hex value like #e8b84a'),
+);
+
 const amountSchema = v.object({
   value: v.number(),
   unit: v.string(),
@@ -111,16 +118,16 @@ const actionResultSchema = v.object({
   form: v.optional(ingredientFormSchema),
   state: v.optional(ingredientStateSchema),
   emoji: v.optional(ingredientEmojiSchema),
-  color: v.optional(v.string()),
+  color: v.optional(hexColorSchema),
 });
 
-/** A mix always produces a new object, so its form and color are required: liquids draw as a blob in `color`, everything else draws its emoji. */
+/** A mix always produces a new object, so its form and color are required: liquids draw in a pitcher, powder as a colored pile, everything else draws its emoji. */
 const mixOutputSchema = v.object({
   id: v.string(),
   label: v.string(),
   form: ingredientFormSchema,
   state: v.optional(ingredientStateSchema),
-  color: v.pipe(v.string(), v.regex(/^#[0-9a-fA-F]{6}$/, 'color must be a hex value like #e8b84a')),
+  color: hexColorSchema,
   emoji: ingredientEmojiSchema,
 });
 
@@ -134,7 +141,7 @@ const mergeEffectOutputSchema = v.object({
   form: v.optional(ingredientFormSchema),
   state: v.optional(ingredientStateSchema),
   amount: v.optional(amountSchema),
-  color: v.optional(v.string()),
+  color: v.optional(hexColorSchema),
   properties: v.optional(v.record(v.string(), v.union([v.number(), v.string()]))),
   location: v.optional(v.string()),
   opacity: v.optional(v.number()),
@@ -284,10 +291,10 @@ export const recipeIngredientSchema = v.object({
   id: v.string(),
   label: v.string(),
   emoji: ingredientEmojiSchema,
+  color: hexColorSchema,
   form: v.optional(ingredientFormSchema),
   state: v.optional(ingredientStateSchema),
   amount: v.optional(amountSchema),
-  color: v.optional(v.string()),
   properties: v.optional(v.record(v.string(), v.union([v.number(), v.string()]))),
 });
 

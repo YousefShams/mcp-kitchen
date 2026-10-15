@@ -49,11 +49,11 @@ const description = `Save a cooking recipe and open the cooking game, which list
 
  A recipe has:
 - "title": short name.
-- "ingredients": each with unique "id", "label", an "emoji" depicting that ingredient, and optional "form", "state", "amount", "color", "properties".
+- "ingredients": each with unique "id", "label", an "emoji" depicting that ingredient, required "color" as hex like "#e8b84a", and optional "form", "state", "amount", "properties". Use form "powder" for dry spices and similar; powder is drawn as a colored pile (emoji is ignored). Liquids on the counter draw in a pitcher; once inside a tool they draw in that container.
 - "tools": each { "id": unique in this recipe, "assetId": one of stove, oven, refrigerator, pan, pot, bakingPan, bowl, knife, cuttingBoard, grater, spoon, spatula, strainer, blender, whisk, rollingPin, pipingBag, pitcher, glassCup, plate }.
   Steps refer to tools by "id", not assetId.
 - "steps": each with "label", "description" (what the player reads), and "action" (cut, crack, transfer, mix, measure, heat, melt, cook, squeeze). Optional "interaction" overrides defaults.
   Action fields use object ids from ingredients/tools (source, target, tool, surface, subject, etc.). melt and cook need "minutes".
-  A mix "output" needs "id", "label", "emoji", "form" (solid, liquid, pieces, or disc), and "color" as a hex value like "#e8b84a". Liquid outputs draw as a blob in their color.
+  A mix "output" needs "id", "label", "emoji", "form" (solid, liquid, pieces, disc, or powder), and "color" as a hex value like "#e8b84a". Liquid outputs use a pitcher on the counter or their container when placed in a tool; powder outputs draw as a colored pile.
 
 The engine derives effects and player interactions from actions; do not author effects or hints. If the tool says the recipe was rejected, fix the named issue and call create-recipe again.`;
