@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as GameplaySession from './gameplaySession.ts';
 import { connectMcpHost, listRecipesFromServer } from './mcpHost.ts';
 import { compileRecipe } from './recipeCompiler.ts';
+import { isMockRequested, loadMockRecipes } from './mockRecipes.ts';
 import type { GameplaySession as GameplaySessionState, RecipeProgram, SavedRecipe } from './shared/types.ts';
 
 /**
@@ -32,6 +33,18 @@ export function useCookbook() {
   }, []);
 
   useEffect(() => {
+    if (import.meta.env.DEV && isMockRequested()) {
+      // Dev-only: show recipes from data/recipes.json instead of connecting to the host.
+      void loadMockRecipes()
+        .then(result => {
+          setRecipes(result.recipes);
+          setLoadError(null);
+        })
+        .catch(() => setLoadError('Could not load mock recipes from data/recipes.json.'))
+        .finally(() => setLoaded(true));
+      return;
+    }
+
     connectMcpHost({
       onRecipesFromTool: (result) => {
         setRecipes(result.recipes);

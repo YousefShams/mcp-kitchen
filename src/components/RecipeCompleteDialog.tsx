@@ -1,3 +1,4 @@
+import { filterCounterTrayObjects } from '../shared/ingredientPresentation.ts';
 import type { RecipeProgram } from '../shared/types.ts';
 import { GameDialog } from './GameDialog.tsx';
 import { RecipeObjectIcon } from './RecipeObjectIcon.tsx';
@@ -14,9 +15,9 @@ export function RecipeCompleteDialog({ program, onStartOver, onChooseRecipe }: R
     <GameDialog title="Dish complete">
       <p className="dialog-text">You finished all {program.steps.length} steps.</p>
       <ul className="final-world">
-        {program.finalWorld.map(object => (
+        {filterCounterTrayObjects(program.finalWorld).map(object => (
           <li key={object.id} className="object-chip">
-            <RecipeObjectIcon object={object} size={56} />
+            <RecipeObjectIcon object={object} size={56} world={program.finalWorld} />
             <span>{object.label}</span>
           </li>
         ))}

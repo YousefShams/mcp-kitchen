@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { filterCounterTrayObjects } from '../shared/ingredientPresentation.ts';
 import { OBJECT_KIND, type RecipeObject } from '../shared/types.ts';
 import { RecipeObjectIcon } from './RecipeObjectIcon.tsx';
 
@@ -11,7 +12,8 @@ type GameIngredientsRowProps = {
  * Bottom strip of the objects currently on the counter. Focused objects move to the start of the row
  * so they are always visible; the rest keep their order.
  */
-export function GameIngredientsRow({ items, focusedIds }: GameIngredientsRowProps) {
+export function GameIngredientsRow({ items: world, focusedIds }: GameIngredientsRowProps) {
+  const items = filterCounterTrayObjects(world);
   const trayRef = useRef<HTMLUListElement>(null);
   const focusKey = [...focusedIds].join('|');
 
@@ -28,7 +30,7 @@ export function GameIngredientsRow({ items, focusedIds }: GameIngredientsRowProp
     <ul className="ingredient-tray" ref={trayRef}>
       {ordered.map(object => (
         <li key={object.id} className="object-chip" data-focused={focusedIds.has(object.id)}>
-          <RecipeObjectIcon object={object} size={56} />
+          <RecipeObjectIcon object={object} size={56} world={world} />
           <span>{object.label}</span>
           {object.kind === OBJECT_KIND.tool && object.insideLabels && object.insideLabels.length > 0 && (
             <span className="object-contents">{object.insideLabels.join(', ')}</span>

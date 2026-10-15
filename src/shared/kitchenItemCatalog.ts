@@ -24,6 +24,9 @@ export const KITCHEN_ITEMS = [
 
 export type KitchenItemId = (typeof KITCHEN_ITEMS)[number]['id'];
 
+/** Default vessel art for a liquid ingredient on the counter (needs a `LIQUID_AREAS` entry in kitchenItemSvg). */
+export const LIQUID_COUNTER_VESSEL = 'pitcher' satisfies KitchenItemId;
+
 export function kitchenItemLabel(id: KitchenItemId): string {
   return KITCHEN_ITEMS.find(item => item.id === id)?.label ?? id;
 }

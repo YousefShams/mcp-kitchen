@@ -1,7 +1,7 @@
 import { SVG_SOURCES, type KitchenFill, type KitchenItemId, type LiquidLayer } from './kitchenItems.ts';
+import { renderContainerSlotIcon, type ItemIcon } from './ingredientPresentation.ts';
 
-/** One ingredient icon, drawn from its authored emoji. */
-export type ItemIcon = { emoji: string };
+export type { ItemIcon };
 
 /** Rectangle inside a container or tool, in the SVG's 120 × 120 viewBox. */
 export type ItemSlot = { x: number; y: number; width: number; height: number };
@@ -97,7 +97,7 @@ export function contentsMarkup(icons: readonly ItemIcon[], slot: ItemSlot): stri
     .map((icon, index) => {
       const cx = slot.x + ((index % cols) + 0.5) * cellWidth;
       const cy = slot.y + (Math.floor(index / cols) + 0.5) * cellHeight;
-      return emojiMarkup(icon.emoji, cx.toFixed(2), cy.toFixed(2), size.toFixed(2));
+      return renderContainerSlotIcon(icon, cx, cy, size, emojiMarkup);
     })
     .join('');
 }

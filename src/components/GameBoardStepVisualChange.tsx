@@ -14,14 +14,14 @@ export function GameBoardStepVisualChange({ step }: GameBoardStepVisualChangePro
   return (
     <div className="step-transform">
       <figure>
-        <RecipeObjectIcon object={from.object} size={84} />
+        <RecipeObjectIcon object={from.object} size={84} world={from.world} />
         <figcaption>{from.object.label}</figcaption>
       </figure>
       {to && (
         <>
           <span className="step-arrow" aria-hidden="true">→</span>
           <figure>
-            <RecipeObjectIcon object={to.object} size={84} />
+            <RecipeObjectIcon object={to.object} size={84} world={to.world} />
             <figcaption>{to.object.label}</figcaption>
           </figure>
         </>

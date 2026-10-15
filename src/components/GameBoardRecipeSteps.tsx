@@ -60,7 +60,7 @@ export function GameBoardRecipeSteps({ program, currentIndex }: GameBoardRecipeS
           <li key={index} className="step-card" data-status={status}>
             <span className="step-card-number">{index + 1}</span>
             {status === 'done' && <span className="step-card-badge">✓</span>}
-            {from && <RecipeObjectIcon object={from.object} size={52} />}
+            {from && <RecipeObjectIcon object={from.object} size={52} world={from.world} />}
             <span className="step-card-label">{step.label}</span>
           </li>
         );

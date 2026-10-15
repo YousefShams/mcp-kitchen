@@ -1,6 +1,6 @@
 import type { KitchenFill, KitchenItemId } from '../shared/kitchenItems.ts';
 import { kitchenItemSvg } from '../shared/kitchenItemSvg.ts';
-import { svgHref } from './RecipeObjectIcon.tsx';
+import { toSvgDataUrl } from '../shared/ingredientPresentation.ts';
 
 type KitchenItemIconProps = {
   id: KitchenItemId;
@@ -11,7 +11,7 @@ type KitchenItemIconProps = {
 export function KitchenItemIcon({ id, fill, size = 72 }: KitchenItemIconProps) {
   return (
     <img
-      src={svgHref(kitchenItemSvg(id, fill))}
+      src={toSvgDataUrl(kitchenItemSvg(id, fill))}
       alt=""
       width={size}
       height={size}

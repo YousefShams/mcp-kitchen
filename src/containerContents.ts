@@ -1,8 +1,9 @@
+import { addIngredientToContainerDraw, type ItemIcon } from './shared/ingredientPresentation.ts';
 import type { KitchenFill, LiquidLayer } from './shared/kitchenItems.ts';
-import type { ItemIcon } from './shared/kitchenItemSvg.ts';
-import { INGREDIENT_FORM, OBJECT_KIND, type RecipeObject } from './shared/types.ts';
+import { OBJECT_KIND, type RecipeObject } from './shared/types.ts';
 
-/** Attaches container artwork and inside-ingredient labels to every tool in a world snapshot. */
+/** It looks for objects inside each container (state)
+ *  And updates the world so containers render (UI) with their contents. */
 export function withContainerPresentation(world: RecipeObject[]): RecipeObject[] {
   return world.map(object => {
     if (object.kind !== OBJECT_KIND.tool) return object;
@@ -19,12 +20,7 @@ function containerContentsFromWorld(container: RecipeObject, world: readonly Rec
   const items: ItemIcon[] = [];
   
   for (const object of inside) {
-    if (object.form === INGREDIENT_FORM.liquid) {
-      if (object.color) layers.push({ color: object.color, opacity: object.opacity });
-      else console.warn(`Liquid "${object.label}" has no color, so it is not drawn in ${container.label}.`);
-    } else if (object.emoji) {
-      items.push({ emoji: object.emoji });
-    }
+    addIngredientToContainerDraw(object, container.label, layers, items);
   }
 
   return {
