@@ -3,6 +3,7 @@ import { resolveAction } from './recipeActionPlanner.ts';
 import { kitchenItemLabel } from './shared/kitchenItemCatalog.ts';
 import {
   OBJECT_KIND,
+  RECIPE_ACTION,
   RECIPE_EFFECT,
   RECIPE_EFFECT_OP,
   parseRecipeFile,
@@ -95,6 +96,45 @@ function applyRecipeEffects(before: RecipeObject[], effects: RecipeEffect[]): Re
   return world;
 }
 
+/**
+ * A mix needs its sources inside the mix target. Each source not already there gets a transfer
+ * step right before the mix, so recipe JSON only describes the mix itself.
+ */
+function addMissingMixSourceSteps(step: RecipeStep, index: number, world: RecipeObject[]): RecipeStep[] {
+  if (step.action.type !== RECIPE_ACTION.mix) return [];
+  const { sources, target } = step.action;
+  const targetName = getRecipeObject(world, target).label.toLowerCase();
+  return sources
+    .filter(sourceId => getRecipeObject(world, sourceId).location !== target)
+    .map(sourceId => {
+      const sourceName = getRecipeObject(world, sourceId).label.toLowerCase();
+      return {
+        id: `step-${index}-add-${sourceId}`,
+        label: `Add ${sourceName}`,
+        description: `Put ${sourceName} in the ${targetName}.`,
+        action: { type: RECIPE_ACTION.transfer, source: sourceId, target },
+      };
+    });
+}
+
+/** Resolves one step against the current world, records it, and returns the world after it. */
+function compileStep(step: RecipeStep, world: RecipeObject[], steps: CompiledRecipeStep[]): RecipeObject[] {
+  const { effects, interaction, hint } = resolveStepEffectsAndInteraction(step, world);
+  const after = withContainerPresentation(applyRecipeEffects(world, effects));
+  steps.push({
+    id: step.id,
+    label: step.label,
+    description: step.description,
+    hint,
+    action: step.action,
+    interaction,
+    effects,
+    before: world,
+    after,
+  });
+  return after;
+}
+
 function buildRecipeProgram(file: Recipe): RecipeProgram {
   const objects: RecipeObject[] = [
     ...file.ingredients.map(ingredient => ({ ...ingredient, kind: OBJECT_KIND.ingredient })),
@@ -123,22 +163,11 @@ function buildRecipeProgram(file: Recipe): RecipeProgram {
   let world = withContainerPresentation(structuredClone(objects));
   const steps: CompiledRecipeStep[] = [];
 
-  for (const fileStep of file.steps) {
-    const { effects, interaction, hint } = resolveStepEffectsAndInteraction(fileStep, world);
-    const after = withContainerPresentation(applyRecipeEffects(world, effects));
-    const compiledStep: CompiledRecipeStep = {
-      id: fileStep.id,
-      label: fileStep.label,
-      description: fileStep.description,
-      hint,
-      action: fileStep.action,
-      interaction,
-      effects,
-      before: world,
-      after,
-    };
-    steps.push(compiledStep);
-    world = after;
+  for (const [index, fileStep] of file.steps.entries()) {
+    for (const implicitStep of addMissingMixSourceSteps(fileStep, index, world)) {
+      world = compileStep(implicitStep, world, steps);
+    }
+    world = compileStep(fileStep, world, steps);
     recipe.steps.push({
       id: fileStep.id,
       label: fileStep.label,

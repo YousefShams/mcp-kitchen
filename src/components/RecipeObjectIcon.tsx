@@ -1,11 +1,44 @@
 import type { KitchenFill } from '../shared/kitchenItems.ts';
 import { kitchenItemSvg } from '../shared/kitchenItemSvg.ts';
-import { OBJECT_KIND, type RecipeObject } from '../shared/types.ts';
+import { INGREDIENT_FORM, OBJECT_KIND, type RecipeObject } from '../shared/types.ts';
 
 const hrefCache = new Map<string, string>();
 
+/** Cut ingredients (form `pieces`) show as a square grid of this many emoji. */
+const PIECE_GRID_SIDE = 2;
+
 export function RecipeObjectIcon({ object, size = 72, fill }: { object: RecipeObject; size?: number; fill?: KitchenFill }) {
   const toolFill = object.kind === OBJECT_KIND.tool ? (fill ?? object.fill) : undefined;
+  // Liquids always draw as a blob in their color. Other ingredients draw their emoji when they have one.
+  const drawsEmoji = object.kind !== OBJECT_KIND.tool && !!object.emoji && object.form !== INGREDIENT_FORM.liquid;
+  if (drawsEmoji && object.form === INGREDIENT_FORM.pieces) {
+    const pieceSize = size / PIECE_GRID_SIDE;
+    return (
+      <span
+        className="object-icon object-pieces"
+        style={{ width: size, height: size }}
+        aria-hidden
+      >
+        {Array.from({ length: PIECE_GRID_SIDE * PIECE_GRID_SIDE }, (_, index) => (
+          <span key={index} className="object-piece" style={{ fontSize: pieceSize * 0.72, lineHeight: 1 }}>
+            {object.emoji}
+          </span>
+        ))}
+      </span>
+    );
+  }
+  if (drawsEmoji) {
+    return (
+      <span
+        className="object-icon object-emoji"
+        style={{ width: size, height: size, fontSize: size * 0.72, lineHeight: 1 }}
+        aria-hidden
+      >
+        {object.emoji}
+      </span>
+    );
+  }
+
   return (
     <img
       src={svgHref(objectSvg(object, toolFill))}
@@ -28,13 +61,13 @@ export function svgHref(source: string, foreground = '#1a1a1a'): string {
   return href;
 }
 
-/** Ingredients draw their own SVG, or a generic liquid if they have none. Tools draw the kitchen item SVG named by their `assetId`, with the given fill. */
+/** Ingredients fall back to a generic liquid when they have no emoji. Tools draw their kitchen item SVG. */
 function objectSvg(object: RecipeObject, fill?: KitchenFill): string {
   if (object.kind === OBJECT_KIND.tool) {
     if (!object.assetId) throw new Error(`Tool has no assetId: ${object.id}`);
     return kitchenItemSvg(object.assetId, fill);
   }
-  return object.svg ?? liquidBlobSvg(object.color);
+  return liquidBlobSvg(object.color);
 }
 
 /** A generic liquid puddle in the object's color, used when an ingredient has no artwork of its own. */

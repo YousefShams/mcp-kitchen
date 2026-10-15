@@ -99,6 +99,7 @@ const objectKindSchema = picklistFrom(OBJECT_KIND);
 /** Tool ids in recipe JSON must be kitchen item ids. */
 const kitchenItemIdSchema = v.picklist(KITCHEN_ITEMS.map(item => item.id) as [KitchenItemId, ...KitchenItemId[]]);
 const ingredientFormSchema = picklistFrom(INGREDIENT_FORM);
+const ingredientEmojiSchema = v.pipe(v.string(), v.emoji());
 
 const amountSchema = v.object({
   value: v.number(),
@@ -109,16 +110,18 @@ const actionResultSchema = v.object({
   label: v.string(),
   form: v.optional(ingredientFormSchema),
   state: v.optional(ingredientStateSchema),
+  emoji: v.optional(ingredientEmojiSchema),
   color: v.optional(v.string()),
 });
 
+/** A mix always produces a new object, so its form and color are required: liquids draw as a blob in `color`, everything else draws its emoji. */
 const mixOutputSchema = v.object({
   id: v.string(),
   label: v.string(),
-  form: v.optional(ingredientFormSchema),
+  form: ingredientFormSchema,
   state: v.optional(ingredientStateSchema),
-  color: v.optional(v.string()),
-  svg: v.string(),
+  color: v.pipe(v.string(), v.regex(/^#[0-9a-fA-F]{6}$/, 'color must be a hex value like #e8b84a')),
+  emoji: ingredientEmojiSchema,
 });
 
 /** Validates `merge` effect `output` from the action planner (not full recipe-file or world shape). */
@@ -126,7 +129,7 @@ const mergeEffectOutputSchema = v.object({
   id: v.string(),
   label: v.string(),
   kind: objectKindSchema,
-  svg: v.optional(v.string()),
+  emoji: v.optional(ingredientEmojiSchema),
   assetId: v.optional(kitchenItemIdSchema),
   form: v.optional(ingredientFormSchema),
   state: v.optional(ingredientStateSchema),
@@ -280,7 +283,7 @@ export const recipeStepSchema = v.object({
 export const recipeIngredientSchema = v.object({
   id: v.string(),
   label: v.string(),
-  svg: v.string(),
+  emoji: ingredientEmojiSchema,
   form: v.optional(ingredientFormSchema),
   state: v.optional(ingredientStateSchema),
   amount: v.optional(amountSchema),
@@ -316,7 +319,7 @@ export type RecipeObject = {
   id: string;
   label: string;
   kind: ObjectKind;
-  svg?: string;
+  emoji?: string;
   assetId?: KitchenItemId;
   form?: IngredientForm;
   state?: IngredientState;

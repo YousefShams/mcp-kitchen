@@ -6,7 +6,7 @@ Recipe JSON describes **what happens in cooking** (`action`). The engine derives
 
 ## Entry points
 
-- Vocabulary: `src/shared/types.ts` (`CUT_TECHNIQUE`, `CUT_SIZE`, `INGREDIENT_FORM`)
+- Vocabulary: `src/shared/types.ts` (`CUT_TECHNIQUE`, `CUT_SIZE`, `INGREDIENT_FORM`) and `src/shared/kitchenItemCatalog.ts` (`KITCHEN_ITEMS`)
 - Tuning: `src/shared/recipeConstants.ts` (`ACTION_DEFAULTS`, `REAL_TO_GAME_TIME`, `CUT_SWIPE_COUNT_BY_SIZE`, `CUT_TECHNIQUES_USING_SWIPE`)
 - Schema: `src/shared/types.ts` (`recipeFileSchema`, `recipeIngredientSchema`, `recipeToolSchema`, `actionSchema`, `recipeStepSchema`, `INGREDIENT_STATE`; picklists built from those constants)
 - Derivation: `src/recipeActionPlanner.ts` (`resolveAction`, `gameSecondsFromMinutes`)
@@ -47,14 +47,14 @@ Supported `action.type` values: `cut`, `crack`, `transfer`, `mix`, `measure`, `h
 
 A recipe has two lists:
 
-- `ingredients`: each has `id`, `label`, `svg`, and optional `form`, `state`, `amount`, `color`, `properties`. `state` can be `whole`, `chopped`, `diced`, `cooked`, `melted`, etc.
+- `ingredients`: each has `id`, `label`, an `emoji` depicting the ingredient, and optional `form`, `state`, `amount`, `color`, `properties`. `state` can be `whole`, `chopped`, `diced`, `cooked`, `melted`, etc.
 - `tools`: each is `{ "id": "<unique in this recipe>", "assetId": "<kitchen item id>" }`.
   - `id` is the name the steps use, such as `bowl` or `bowl2`. Two tools can share an `assetId` as long as their ids differ.
-  - `assetId` must be one of the ids in `KITCHEN_ITEMS` (`src/shared/kitchenItems.ts`). It sets the tool's label and the SVG the UI draws.
+- `assetId` must be one of the ids in `KITCHEN_ITEMS` (`src/shared/kitchenItemCatalog.ts`). It sets the tool's label and the SVG the UI draws.
 
 The compiler sets `kind` on each world object from the list it came from (`ingredient` or `tool`). Recipe JSON has no `kind` field and no `contentArea`. The compiler rejects duplicate ids across ingredients and tools.
 
-**`RecipeObject`** (in `types.ts`) is the full counter shape after compile: recipe fields plus `kind`, runtime fields (`location`, `opacity`, … from effects), and on tools `fill` / `insideLabels` from `withContainerPresentation`. Those runtime and presentation fields are not part of `recipeIngredientSchema` / `recipeToolSchema`. Valibot only validates merge `output` payloads via an internal `mergeEffectOutputSchema` on derived effects.
+**`RecipeObject`** (in `types.ts`) is the full counter shape after compile: recipe fields plus `kind`, runtime fields (`location`, `opacity`, … from effects), and on tools `fill` / `insideLabels` from `withContainerPresentation`. Those runtime and presentation fields are not part of `recipeIngredientSchema` / `recipeToolSchema`. Valibot only validates merge `output` payloads via an internal `mergeEffectOutputSchema` on derived effects. Ingredient artwork is always an emoji; kitchen tools use their built-in SVG asset.
 
 Action `tool`, `target`, `source`, and `subject` values are object ids, so a tool referenced by an action must be listed in `tools` by its `id`.
 

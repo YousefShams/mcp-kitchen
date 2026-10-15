@@ -412,6 +412,12 @@ button {
   font-size: 0.9rem;
   font-weight: 600;
   text-align: center;
+  /* Two lines at most; longer names end with an ellipsis. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
 .step-arrow {
@@ -517,6 +523,19 @@ button {
 .object-icon {
   display: block;
   margin: 0 auto;
+}
+
+.object-emoji {
+  display: grid;
+  place-items: center;
+}
+
+/* Cut ingredients: a square grid of small copies of the same emoji, filling the icon box */
+.object-pieces {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  place-items: center;
 }
 
 /* What is inside a container, shown under its name */

@@ -1,7 +1,7 @@
 import { SVG_SOURCES, type KitchenFill, type KitchenItemId, type LiquidLayer } from './kitchenItems.ts';
 
-/** One ingredient icon, drawn from its own SVG. */
-export type ItemIcon = { svg: string };
+/** One ingredient icon, drawn from its authored emoji. */
+export type ItemIcon = { emoji: string };
 
 /** Rectangle inside a container or tool, in the SVG's 120 × 120 viewBox. */
 export type ItemSlot = { x: number; y: number; width: number; height: number };
@@ -55,20 +55,31 @@ function gridFor(count: number): { cols: number; rows: number } {
 // When several icons share the slot, each icon uses this share of its cell. The rest is the gap between icons.
 const SHARED_ICON_SCALE = 0.9;
 
-/** Turns an ingredient's SVG into a nested `<svg>` placed at (x, y) with the given size. */
-function nestedSvg(svg: string, x: string, y: string, size: string): string | null {
-  const body = svg.replace(/^<\?xml[^>]*>\s*/, '');
-  const openTag = /<svg\b[^>]*>/i.exec(body)?.[0];
-  if (!openTag) return null;
-  // Drop any size or position the icon already has, so the placement attributes are the only ones.
-  const withoutPlacement = openTag.replace(/\s(?:x|y|width|height)=(?:"[^"]*"|'[^']*')/g, '');
-  const placed = withoutPlacement.replace(/^<svg/i, `<svg x="${x}" y="${y}" width="${size}" height="${size}"`);
-  return body.replace(openTag, placed);
+function escapeXml(value: string): string {
+  return value.replace(/[<>&'"]/g, character => {
+    switch (character) {
+      case '<':
+        return '&lt;';
+      case '>':
+        return '&gt;';
+      case '&':
+        return '&amp;';
+      case "'":
+        return '&apos;';
+      default:
+        return '&quot;';
+    }
+  });
+}
+
+/** Places an ingredient emoji at the center of a contents cell. */
+function emojiMarkup(emoji: string, x: string, y: string, size: string): string {
+  return `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dominant-baseline="central" fill="currentColor" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">${escapeXml(emoji)}</text>`;
 }
 
 /**
  * Markup for icons laid out in equal cells inside a slot. One icon fills the slot, and more share it.
- * Icons past MAX_ITEM_ICONS are skipped with a warning, and so are icons whose SVG has no `<svg>` element.
+ * Icons past MAX_ITEM_ICONS are skipped with a warning.
  */
 export function contentsMarkup(icons: readonly ItemIcon[], slot: ItemSlot): string {
   if (icons.length > MAX_ITEM_ICONS) {
@@ -86,10 +97,7 @@ export function contentsMarkup(icons: readonly ItemIcon[], slot: ItemSlot): stri
     .map((icon, index) => {
       const cx = slot.x + ((index % cols) + 0.5) * cellWidth;
       const cy = slot.y + (Math.floor(index / cols) + 0.5) * cellHeight;
-      const nested = nestedSvg(icon.svg, (cx - size / 2).toFixed(2), (cy - size / 2).toFixed(2), size.toFixed(2));
-      if (nested) return nested;
-      console.warn('Skipping an icon whose SVG has no <svg> element.');
-      return '';
+      return emojiMarkup(icon.emoji, cx.toFixed(2), cy.toFixed(2), size.toFixed(2));
     })
     .join('');
 }

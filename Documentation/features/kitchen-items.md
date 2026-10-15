@@ -5,9 +5,9 @@
 Kitchen tool and container artwork. A filled container shows what is inside it in two ways:
 
 - **Liquid layers:** each liquid ingredient (`form: liquid`) is a horizontal band of its color. A liquid with `opacity` below 1 is drawn faded (cooking sets this for the liquids left in the pan). Every liquid gets an equal share of the container, so 2 liquids take half each and 4 take a quarter each. The size of each liquid is ignored.
-- **Icons:** every other ingredient is its own SVG, laid out in equal cells inside the container's slot. One icon fills the slot, two take halves, four take quarters. Up to five icons are drawn.
+- **Icons:** every other ingredient is its authored emoji, laid out in equal cells inside the container's slot. One icon fills the slot, two take halves, four take quarters. Up to five icons are drawn.
 
-Every item is one row in `KITCHEN_ITEMS` (`kitchenItems.ts`). What an item can show comes from its SVG and its entries in `LIQUID_AREAS` and `ITEM_SLOTS`, not from a field on the row:
+Every item is one row in `KITCHEN_ITEMS` (`kitchenItemCatalog.ts`). What an item can show comes from its SVG and its entries in `LIQUID_AREAS` and `ITEM_SLOTS`, not from a field on the row:
 
 - Items with a `<g id="contents">` group take liquid layers: blender, pitcher, pan, pot, baking pan, bowl, glass cup, plate.
 - Items with an `ITEM_SLOTS` entry take icons: the same eight containers.
@@ -16,7 +16,8 @@ Every item is one row in `KITCHEN_ITEMS` (`kitchenItems.ts`). What an item can s
 ## Entry Points
 
 - `src/assets/kitchen/<id>.svg`: the drawings.
-- `src/shared/kitchenItems.ts`: the catalog. `KITCHEN_ITEMS`, `KitchenItemId`, the SVG imports and `SVG_SOURCES`, and `KitchenFill`.
+- `src/shared/kitchenItemCatalog.ts`: the asset-free item ids, labels, and `KitchenItemId` type.
+- `src/shared/kitchenItems.ts`: the SVG imports, `SVG_SOURCES`, and `KitchenFill`.
 - `src/shared/kitchenItemSvg.ts`: the rendering. `LIQUID_AREAS`, `ITEM_SLOTS`, `kitchenItemSvg(id, fill)`, and `contentsMarkup(icons, slot)`, which lays icons out inside a slot.
 - `src/containerContents.ts`: `withContainerPresentation(world)`, called from the compiler to set each tool's `fill` and `insideLabels`.
 - `src/components/RecipeObjectIcon.tsx`: draws a tool with its kitchen item SVG and compile-time `fill`.
@@ -30,7 +31,7 @@ Every item is one row in `KITCHEN_ITEMS` (`kitchenItems.ts`). What an item can s
 3. `kitchenItemSvg` builds the markup for a fill:
    - `{ filled: false }` removes the `<g id="contents">` group.
    - `{ filled: true, layers }` puts a clip path built from the contents group's shapes into the SVG, then draws one equal band per layer, bottom layer first, inside the item's `LIQUID_AREAS` rectangle. The bands are clipped to the container's shape.
-   - `{ filled: true, items }` places icons with `contentsMarkup` at the item's `ITEM_SLOTS` rectangle, drawn on top of the layers.
+   - `{ filled: true, items }` places emoji with `contentsMarkup` at the item's `ITEM_SLOTS` rectangle, drawn on top of the layers.
 4. `RecipeObjectIcon` passes the markup through `svgHref`, which replaces `currentColor` with the ink color and encodes it as a data URL.
 
 The compiler decides what goes in a container from each snapshot. The SVG only draws what it is given.
@@ -51,8 +52,7 @@ The compiler decides what goes in a container from each snapshot. The SVG only d
 - Icons share the slot in a grid: 1 fills it, 2 and 3 take columns, 4 is 2×2, and 5 is 3×2. Five is the cap, and extra icons are skipped with a warning.
 - Icons are small at tray size, so an icon can be hard to see in the tray even when it is in the container.
 - Attributes must have values. A bare attribute such as `data-contents` makes the SVG invalid XML, and the browser then shows a broken image.
-- Ingredient SVGs are nested inside the item, so their own `x`, `y`, `width`, and `height` attributes are removed and replaced.
-- Icon SVGs must stay self-contained. Use `currentColor` only for ink, and hardcoded colors for everything else. Images cannot read page CSS variables.
+- Ingredient emojis are emitted as escaped SVG text inside the tool artwork. They do not use authored SVG markup.
 
 ## Testing
 

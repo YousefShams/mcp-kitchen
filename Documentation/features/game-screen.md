@@ -35,7 +35,7 @@ The recipe-playing screen: a landscape kitchen scene with a step board, a counte
 - `RecipeCompleteDialog` has no `onClose`, so it cannot be dismissed. Render it before the other dialogs so a dialog opened from it stacks on top.
 - The game is pointer and touch only. Do not add keyboard shortcuts or key listeners (for example Escape to close) to dialogs.
 - `GameScreen` reads `program` as nullable. Keep the no-recipe branch (loading or pick-a-recipe) when adding board content.
-- `RecipeObjectIcon` replaces `currentColor` in recipe SVGs with a dark ink color. Recipe SVGs must stay self-contained.
+- `RecipeObjectIcon` renders ingredient emojis directly and replaces `currentColor` in built-in kitchen tool SVGs with a dark ink color. Ingredient JSON must not contain authored SVG markup.
 
 ## Testing
 

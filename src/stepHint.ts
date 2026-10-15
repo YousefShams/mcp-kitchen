@@ -33,8 +33,18 @@ export function chooseHint(amount: number, unit: string | undefined): string {
   return `Choose ${amount}${suffix}.`;
 }
 
-export function heatHint(name: string, setting: string): string {
-  return `Set the ${name} to ${setting.toLowerCase()}.`;
+const HEAT_LEVELS = ['low', 'low-medium', 'medium', 'medium-high', 'high'] as const;
+
+export function heatLevel(value: number, min: number, max: number): string | undefined {
+  if (max <= min) return undefined;
+  const fraction = Math.min(1, Math.max(0, (value - min) / (max - min)));
+  const band = Math.min(HEAT_LEVELS.length - 1, Math.floor(fraction * HEAT_LEVELS.length));
+  return HEAT_LEVELS[band];
+}
+
+export function heatHint(name: string, setting: string, level: string | undefined): string {
+  if (!level) return `Heat the ${name} to ${setting.toLowerCase()}.`;
+  return `Heat the ${name} to ${level}. '${setting.toLowerCase()}'`;
 }
 
 export function waitHint(name: string, verb: 'melt' | 'cook' | undefined): string {

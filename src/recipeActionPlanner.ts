@@ -1,5 +1,5 @@
 import { ACTION_DEFAULTS, CUT_SWIPE_COUNT_BY_SIZE, CUT_TECHNIQUES_USING_SWIPE, REAL_TO_GAME_TIME } from './shared/recipeConstants.ts';
-import { chooseHint, dragHint, heatHint, nameIn, stirHint, swipeHint, tapHint, waitHint } from './stepHint.ts';
+import { chooseHint, dragHint, heatHint, heatLevel, nameIn, stirHint, swipeHint, tapHint, waitHint } from './stepHint.ts';
 import { CUT_SIZE, CUT_TECHNIQUE, INGREDIENT_FORM, INGREDIENT_STATE, OBJECT_KIND, RECIPE_ACTION, RECIPE_EFFECT_OP, RECIPE_INTERACTION, type CutSize, type CutTechnique, type RecipeAction, type RecipeEffect, type RecipeInteraction, type RecipeObject } from './shared/types.ts';
 
 /** Generate game effects and player interaction from recipe action. */
@@ -82,6 +82,7 @@ type ActionResult = {
   label: string;
   form?: string;
   state?: (typeof INGREDIENT_STATE)[keyof typeof INGREDIENT_STATE];
+  emoji?: string;
   color?: string;
 };
 
@@ -94,6 +95,7 @@ function changeValuesFromResult(
     form: result.form ?? defaults.form,
     state: result.state ?? defaults.state,
   };
+  if (result.emoji !== undefined) values.emoji = result.emoji;
   if (result.color !== undefined) values.color = result.color;
   return values;
 }
@@ -196,7 +198,7 @@ function planMix(action: MixAction, world: RecipeObject[]): ResolvedAction {
           form: action.output.form,
           state: action.output.state,
           color: action.output.color ?? primary.color,
-          svg: action.output.svg,
+          emoji: action.output.emoji,
           location: action.target,
         },
       },
@@ -256,7 +258,7 @@ function planHeat(action: HeatAction, world: RecipeObject[]): ResolvedAction {
       unit: action.unit ?? '',
       labels: action.labels,
     },
-    hint: heatHint(nameIn(action.subject, world), setting),
+    hint: heatHint(nameIn(action.subject, world), setting, heatLevel(action.target, action.min, action.max)),
   };
 }
 
@@ -267,13 +269,13 @@ function planMelt(action: MeltAction, world: RecipeObject[]): ResolvedAction {
         op: RECIPE_EFFECT_OP.change,
         object: action.source,
         // The result is a new substance, so the solid source artwork no longer applies.
-        // Clearing svg makes the object draw as a generic liquid in its color.
+        // Clearing emoji makes the object draw as a generic liquid in its color.
         values: {
           ...changeValuesFromResult(action.result, {
             form: INGREDIENT_FORM.liquid,
             state: INGREDIENT_STATE.melted,
           }),
-          svg: undefined,
+          emoji: undefined,
         },
       },
     ],

@@ -1,4 +1,4 @@
-import { RECIPE_INTERACTION, type CompiledRecipeStep, type RecipeInteraction, type RecipeObject } from './shared/types.ts';
+import { RECIPE_ACTION, RECIPE_INTERACTION, type CompiledRecipeStep, type RecipeAction, type RecipeInteraction,  type RecipeObject } from './shared/types.ts';
 
 /**
  * Presentation-only helpers: which objects a step draws attention to and how it
@@ -14,51 +14,64 @@ export function focusedIdsOf(interaction: RecipeInteraction | null): ReadonlySet
   return ids;
 }
 
-/**
- * The step's object as it looks before the step and after its effects. If the object is
- * removed (for example merged away), `after` falls back to the object the step created.
- */
-export function getRecipeObjectBeforeAndAfter(step: CompiledRecipeStep): {
-  before: RecipeObject | undefined;
-  after: RecipeObject | undefined;
-} {
-  const objectId = stepObjectIdOf(step.interaction);
-  const before = step.before.find(object => object.id === objectId);
-  const after = step.after.find(object => object.id === objectId) ??
-    step.after.find(object => !step.before.some(previous => previous.id === object.id));
-  return { before, after };
-}
-
 /** One side of a step visual: the object to draw (container fill is on the object from compile). */
 export type StepPicture = { object: RecipeObject; world: readonly RecipeObject[] };
 
 /**
- * Returns before/after images of the object and its container (if any).
- * No 'to' image if there's no visible change or container.
+ * The step reads as "actor goes to receiver". The actor is the thing doing or moving (a knife,
+ * bread, a stirring spoon). The receiver is what it goes to, drawn as it looks before the step,
+ * so the player sees where the actor is going. Steps with no receiver show only the subject.
  */
 export function getRecipeObjectTransition(step: CompiledRecipeStep): {
   from: StepPicture | undefined;
   to: StepPicture | undefined;
 } {
-  const objectId = stepObjectIdOf(step.interaction);
   const targetId = targetIdOf(step.interaction);
-  const { before, after } = getRecipeObjectBeforeAndAfter(step);
-
-  // Where the object is. Before the step, only its location counts. After the step, a target
-  // container counts when the object has no location (for example eggs cracked into the bowl).
-  const placeBeforeId = before?.location;
-  const placeAfterId = after?.location ?? (targetId && targetId !== objectId ? targetId : undefined);
-
-  const fromPlace = placeBeforeId ? step.before.find(object => object.id === placeBeforeId) : undefined;
-  const from = fromPlace ?? before;
-
-  const toPlace = placeAfterId ? step.after.find(object => object.id === placeAfterId) : undefined;
-  const changed = after !== undefined && after.label !== before?.label;
-  const toObject = toPlace ?? (changed ? after : undefined);
-
+  if (step.interaction.type === RECIPE_INTERACTION.stir && targetId) {
+    return stirTransition(step, targetId);
+  }
+  const { actorId, receiverId } = transitionIdsOf(step.action);
+  const actor = step.before.find(object => object.id === actorId);
+  const receiver = receiverId ? step.before.find(object => object.id === receiverId) : undefined;
   return {
-    from: from ? { object: from, world: step.before } : undefined,
-    to: toObject ? { object: toObject, world: step.after } : undefined,
+    from: actor ? { object: actor, world: step.before } : undefined,
+    to: receiver ? { object: receiver, world: step.before } : undefined,
+  };
+}
+
+/** Who acts and who receives it, per action. Cut: the tool cuts the source. Crack, transfer, squeeze: source goes to target. */
+function transitionIdsOf(action: RecipeAction): { actorId: string | undefined; receiverId: string | undefined } {
+  switch (action.type) {
+    case RECIPE_ACTION.cut:
+      return action.tool
+        ? { actorId: action.tool, receiverId: action.source }
+        : { actorId: action.source, receiverId: undefined };
+    case RECIPE_ACTION.crack:
+    case RECIPE_ACTION.transfer:
+    case RECIPE_ACTION.squeeze:
+      return { actorId: action.source, receiverId: action.target };
+    case RECIPE_ACTION.mix:
+      return { actorId: action.tool, receiverId: action.target };
+    default:
+      // Heat, melt, cook, measure, and similar steps act on one object and have no receiver.
+      return { actorId: 'subject' in action ? action.subject : action.source, receiverId: undefined };
+  }
+}
+
+/**
+ * A stir shows the stirring tool as the source, and the target container as it looks before
+ * the stir, so the player sees what is being mixed.
+ */
+function stirTransition(step: CompiledRecipeStep, targetId: string): {
+  from: StepPicture | undefined;
+  to: StepPicture | undefined;
+} {
+  const sourceId = stepObjectIdOf(step.interaction);
+  const tool = step.before.find(object => object.id === sourceId);
+  const target = step.before.find(object => object.id === targetId);
+  return {
+    from: tool ? { object: tool, world: step.before } : undefined,
+    to: target ? { object: target, world: step.before } : undefined,
   };
 }
 

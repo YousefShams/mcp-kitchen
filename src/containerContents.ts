@@ -22,8 +22,8 @@ function containerContentsFromWorld(container: RecipeObject, world: readonly Rec
     if (object.form === INGREDIENT_FORM.liquid) {
       if (object.color) layers.push({ color: object.color, opacity: object.opacity });
       else console.warn(`Liquid "${object.label}" has no color, so it is not drawn in ${container.label}.`);
-    } else if (object.svg) {
-      items.push({ svg: object.svg });
+    } else if (object.emoji) {
+      items.push({ emoji: object.emoji });
     }
   }
 

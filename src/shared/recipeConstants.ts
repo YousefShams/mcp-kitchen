@@ -12,7 +12,7 @@ export const REAL_TO_GAME_TIME = {
 /** Default interaction counts when actions omit overrides. */
 export const ACTION_DEFAULTS = {
   crackTapCount: 2,
-  mixStirCount: 3,
+  mixStirCount: 1,
   squeezeTapCount: 3,
   cutTapCountChop: 4,
   cutTapCountOther: 3,
