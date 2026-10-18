@@ -1,4 +1,4 @@
-import { addIngredientToContainerDraw, type ItemIcon } from './shared/ingredientPresentation.ts';
+import { addIngredientToContainerDraw, type ItemIcon } from './shared/ingredientContainerContents.ts';
 import type { KitchenFill, LiquidLayer } from './shared/kitchenItems.ts';
 import { OBJECT_KIND, type RecipeObject } from './shared/types.ts';
 

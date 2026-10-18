@@ -1,6 +1,7 @@
 import { registerAppTool } from '@modelcontextprotocol/ext-apps/server';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
+import { listRecipesToolName } from '../../src/shared/constants.ts';
 import { gameUiResourceUri } from '../resources/game-ui.ts';
 import { listRecipes } from '../stores/recipe-store.ts';
 
@@ -8,7 +9,7 @@ import { listRecipes } from '../stores/recipe-store.ts';
 export function registerListRecipesTool(server: McpServer): void {
   registerAppTool(
     server,
-    'list-recipes',
+    listRecipesToolName,
     {
       description: 'List saved cooking recipes, newest first.',
       inputSchema: z.object({}),

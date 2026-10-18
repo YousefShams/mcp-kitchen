@@ -3,7 +3,7 @@ import * as GameplaySession from './gameplaySession.ts';
 import { connectMcpHost, listRecipesFromServer } from './mcpHost.ts';
 import { compileRecipe } from './recipeCompiler.ts';
 import { isMockRequested, loadMockRecipes } from './mockRecipes.ts';
-import type { GameplaySession as GameplaySessionState, RecipeProgram, SavedRecipe } from './shared/types.ts';
+import type { GameplaySession as GameplaySessionState, Recipe, RecipeProgram, SavedRecipe } from './shared/types.ts';
 
 /**
  * UI controller for the cooking game. Owns runtime state only: the saved recipe list from the host,
@@ -16,7 +16,8 @@ export function useCookbook() {
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [gameplaySession, setGameplaySession] = useState<GameplaySessionState>(() => GameplaySession.createGameplaySession());
-  const [recipesOpen, setRecipesOpen] = useState(true);
+  const [recipesOpen, setRecipesOpen] = useState(false);
+  const [draftRecipe, setDraftRecipe] = useState<Recipe | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -50,7 +51,23 @@ export function useCookbook() {
         setRecipes(result.recipes);
         setHighlightedId(result.savedRecipeId ?? null);
         setLoaded(true);
-        setRecipesOpen(true);
+        setLoadError(null);
+        if (result.savedRecipeId) {
+          setDraftRecipe(null);
+          setSelectedId(result.savedRecipeId);
+          setGameplaySession(GameplaySession.createGameplaySession());
+          setRecipesOpen(false);
+        } else {
+          setRecipesOpen(true);
+        }
+      },
+      onCreateRecipeInput: (input) => {
+        const compiled = compileRecipe(input);
+        if (!compiled.ok) return;
+        setDraftRecipe(compiled.program.recipe);
+        setSelectedId(null);
+        setGameplaySession(GameplaySession.createGameplaySession());
+        setRecipesOpen(false);
         setLoadError(null);
       },
       onToolFailed: () => {
@@ -67,10 +84,15 @@ export function useCookbook() {
     });
   }, [refresh]);
 
-  const selectedRecipe = useMemo(
-    () => recipes.find(recipe => recipe.id === selectedId) ?? null,
-    [recipes, selectedId],
-  );
+  const selectedRecipe = useMemo((): SavedRecipe | null => {
+    if (selectedId) {
+      return recipes.find(recipe => recipe.id === selectedId) ?? null;
+    }
+    if (draftRecipe) {
+      return { id: '', createdAt: '', recipe: draftRecipe };
+    }
+    return null;
+  }, [recipes, selectedId, draftRecipe]);
 
   const compiled = useMemo(
     () => (selectedRecipe ? compileRecipe(selectedRecipe.recipe) : null),
@@ -82,6 +104,7 @@ export function useCookbook() {
   const done = program ? GameplaySession.isComplete(program, gameplaySession) : false;
 
   const selectRecipe = useCallback((id: string) => {
+    setDraftRecipe(null);
     setSelectedId(id);
     setGameplaySession(GameplaySession.createGameplaySession());
     setRecipesOpen(false);

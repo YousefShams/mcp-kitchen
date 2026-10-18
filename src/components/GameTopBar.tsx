@@ -1,26 +1,38 @@
+import { text } from '../text/messages.ts';
 import { MusicOffIcon, MusicOnIcon } from './GameIcons.tsx';
+import { GameProgressBar } from './GameProgressBar.tsx';
+import { SideTabs } from './SideTabs.tsx';
 
 type GameTopBarProps = {
   completedSteps: number;
   totalSteps: number;
   musicMuted: boolean;
   onToggleMusicMuted: () => void;
+  onOpenRecipes: () => void;
+  onStartOver: () => void;
 };
 
-/** Top bar: game name plate, step progress, and music mute. */
-export function GameTopBar({ completedSteps, totalSteps, musicMuted, onToggleMusicMuted }: GameTopBarProps) {
-  const percent = totalSteps === 0 ? 0 : (completedSteps / totalSteps) * 100;
-  const musicLabel = musicMuted ? 'Turn music on' : 'Mute music';
+/** Top bar: recipes / start over, step progress, and music mute. */
+export function GameTopBar({
+  completedSteps,
+  totalSteps,
+  musicMuted,
+  onToggleMusicMuted,
+  onOpenRecipes,
+  onStartOver,
+}: GameTopBarProps) {
+  const progress = totalSteps === 0 ? 0 : completedSteps / totalSteps;
+  const musicLabel = text(musicMuted ? 'turnMusicOn' : 'muteMusic');
 
   return (
     <header className="game-hud">
-      <div className="game-title-plate">Cooking game</div>
-      <div className="progress-track">
-        <div className="progress-fill" style={{ width: `${percent}%` }} />
-        <span className="progress-label">
-          {totalSteps > 0 ? `${completedSteps} / ${totalSteps} steps` : 'Pick a recipe'}
-        </span>
-      </div>
+      <SideTabs onOpenRecipes={onOpenRecipes} onStartOver={onStartOver} />
+      <GameProgressBar
+        value={progress}
+        label={totalSteps > 0
+          ? text('recipeProgress', { completed: completedSteps, total: totalSteps })
+          : text('progressPickRecipe')}
+      />
       <button
         type="button"
         className="music-toggle"

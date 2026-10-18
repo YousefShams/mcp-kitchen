@@ -5,6 +5,7 @@ import {
   applyHostStyleVariables,
 } from '@modelcontextprotocol/ext-apps';
 import type { McpUiHostContext } from '@modelcontextprotocol/ext-apps';
+import { createRecipeToolName, listRecipesToolName } from './shared/constants.ts';
 import { parseRecipeListResult as parseRecipeListContent, type RecipeListResult } from './shared/types.ts';
 
 /**
@@ -16,6 +17,8 @@ const mcpApp = new App({ name: 'Cooking game', version: '1.0.0' });
 
 export type McpHostHandlers = {
   onRecipesFromTool: (result: RecipeListResult) => void;
+  /** Fired when the host streams `create-recipe` arguments before the tool finishes. */
+  onCreateRecipeInput?: (recipe: Record<string, unknown>) => void;
   onToolFailed: () => void;
   onConnected: () => void;
   onConnectFailed: () => void;
@@ -26,6 +29,13 @@ let connection: Promise<void> | null = null;
 /** Connects once. React StrictMode runs effects twice in development, so a second call is ignored. */
 export function connectMcpHost(handlers: McpHostHandlers): void {
   if (connection) return;
+
+  mcpApp.ontoolinput = (params) => {
+    const toolName = mcpApp.getHostContext()?.toolInfo?.tool.name;
+    if (toolName === createRecipeToolName && params.arguments) {
+      handlers.onCreateRecipeInput?.(params.arguments);
+    }
+  };
 
   mcpApp.ontoolresult = (result) => {
     try {
@@ -53,7 +63,7 @@ export function connectMcpHost(handlers: McpHostHandlers): void {
 
 export async function listRecipesFromServer(): Promise<RecipeListResult> {
   return parseRecipeListResult(
-    await mcpApp.callServerTool({ name: 'list-recipes', arguments: {} }),
+    await mcpApp.callServerTool({ name: listRecipesToolName, arguments: {} }),
   );
 }
 

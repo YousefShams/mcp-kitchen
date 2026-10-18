@@ -1,4 +1,13 @@
-import { RECIPE_ACTION, RECIPE_INTERACTION, type CompiledRecipeStep, type RecipeAction, type RecipeInteraction,  type RecipeObject } from './shared/types.ts';
+import {
+  OBJECT_KIND,
+  RECIPE_ACTION,
+  RECIPE_EFFECT_OP,
+  RECIPE_INTERACTION,
+  type CompiledRecipeStep,
+  type RecipeAction,
+  type RecipeInteraction,
+  type RecipeObject,
+} from './shared/types.ts';
 
 /**
  * Presentation-only helpers: which objects a step draws attention to and how it
@@ -33,10 +42,26 @@ export function getRecipeObjectTransition(step: CompiledRecipeStep): {
   const { actorId, receiverId } = transitionIdsOf(step.action);
   const actor = step.before.find(object => object.id === actorId);
   const receiver = receiverId ? step.before.find(object => object.id === receiverId) : undefined;
+  if (actor && receiver && actor.id === receiver.id) {
+    return { from: stepPictureFor(actor, step.before), to: undefined };
+  }
   return {
-    from: actor ? { object: actor, world: step.before } : undefined,
-    to: receiver ? { object: receiver, world: step.before } : undefined,
+    from: actor ? stepPictureFor(actor, step.before) : undefined,
+    to: receiver ? stepPictureFor(receiver, step.before) : undefined,
   };
+}
+
+/** Board art shows the container when an ingredient already lives inside a tool. */
+function stepPictureFor(object: RecipeObject, world: readonly RecipeObject[]): StepPicture {
+  return { object: objectForStepPicture(object, world), world };
+}
+
+function objectForStepPicture(object: RecipeObject, world: readonly RecipeObject[]): RecipeObject {
+  if (object.kind === OBJECT_KIND.ingredient && object.location !== undefined) {
+    const container = world.find(candidate => candidate.id === object.location);
+    if (container) return container;
+  }
+  return object;
 }
 
 /** Who acts and who receives it, per action. Cut: the tool cuts the source. Crack, transfer, squeeze: source goes to target. */
@@ -59,20 +84,22 @@ function transitionIdsOf(action: RecipeAction): { actorId: string | undefined; r
 }
 
 /**
- * A stir shows the stirring tool as the source, and the target container as it looks before
- * the stir, so the player sees what is being mixed.
+ * Stir / mix: before container (once) → merge output after. With no merge output, only the before state.
  */
 function stirTransition(step: CompiledRecipeStep, targetId: string): {
   from: StepPicture | undefined;
   to: StepPicture | undefined;
 } {
   const sourceId = stepObjectIdOf(step.interaction);
-  const tool = step.before.find(object => object.id === sourceId);
-  const target = step.before.find(object => object.id === targetId);
-  return {
-    from: tool ? { object: tool, world: step.before } : undefined,
-    to: target ? { object: target, world: step.before } : undefined,
-  };
+  const before = step.before.find(object => object.id === targetId)
+    ?? step.before.find(object => object.id === sourceId);
+  const from = before ? stepPictureFor(before, step.before) : undefined;
+  const merge = step.effects.find(effect => effect.op === RECIPE_EFFECT_OP.merge);
+  const outputAfter = merge ? step.after.find(object => object.id === merge.output.id) : undefined;
+  if (outputAfter) {
+    return { from, to: stepPictureFor(outputAfter, step.after) };
+  }
+  return { from, to: undefined };
 }
 
 /** The object a step is about: the source for drag and stir, the subject otherwise. */

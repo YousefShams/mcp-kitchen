@@ -1,7 +1,10 @@
 import { LIQUID_COUNTER_VESSEL, type KitchenItemId } from './kitchenItemCatalog.ts';
-import type { KitchenFill, LiquidLayer } from './kitchenItems.ts';
+import type { KitchenFill } from './kitchenItems.ts';
 import { kitchenItemSvg } from './kitchenItemSvg.ts';
 import { INGREDIENT_FORM, OBJECT_KIND, type IngredientForm, type RecipeObject } from './types.ts';
+import type { ItemIcon } from './ingredientContainerContents.ts';
+
+export type { ItemIcon };
 
 /** How a `RecipeObject` is drawn in `RecipeObjectIcon`. */
 export const OBJECT_ICON_KIND = {
@@ -23,13 +26,6 @@ const POWDER_VIEW_SIZE = 512;
 export function normalizeIngredientColor(color: string | undefined, fallback = DEFAULT_INGREDIENT_COLOR): string {
   return color && /^#[0-9a-fA-F]{6}$/.test(color) ? color : fallback;
 }
-
-/** Ingredient icon inside a tool slot (liquids use `KitchenFill.layers` instead). */
-export type ItemIcon = {
-  form?: IngredientForm;
-  emoji?: string;
-  color: string;
-};
 
 /** Decide if this form uses emoji. */
 export function shouldShowEmoji(form?: IngredientForm): boolean {
@@ -64,30 +60,6 @@ export function filterCounterTrayObjects(world: readonly RecipeObject[]): Recipe
 export function renderFallbackIngredientSvg(ingredient: RecipeObject): string {
   if (ingredient.form === INGREDIENT_FORM.powder) return renderPowderSvg(ingredient.color);
   return renderLiquidBlobSvg(ingredient.color);
-}
-
-/** Add layers or slot icons for one ingredient. */
-export function addIngredientToContainerDraw(
-  object: RecipeObject,
-  containerLabel: string,
-  layers: LiquidLayer[],
-  items: ItemIcon[],
-): void {
-  if (object.form === INGREDIENT_FORM.liquid) {
-    if (object.color) layers.push({ color: object.color, opacity: object.opacity });
-    else console.warn(`Liquid "${object.label}" has no color, so it is not drawn in ${containerLabel}.`);
-    return;
-  }
-
-  const color = object.color;
-  if (!color) {
-    console.warn(`"${object.label}" has no color, so it is not drawn in ${containerLabel}.`);
-    return;
-  }
-
-  if (object.form === INGREDIENT_FORM.powder || object.emoji) {
-    items.push({ form: object.form, emoji: object.emoji, color });
-  }
 }
 
 /** SVG for one icon inside a tool slot. */

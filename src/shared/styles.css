@@ -20,6 +20,16 @@
   --space-1: 0.4rem;
   --space-2: 0.75rem;
   --space-3: 1.1rem;
+  --step-grid-columns: 3;
+  --step-card-min-width: 6.5rem;
+  --step-grid-gap: 0.6rem;
+  --board-body-height: 30rem;
+  --board-steps-width: 2fr;
+  --board-detail-width: 3fr;
+  --mobile-tab-size: 2rem;
+  --mobile-tab-gap: 0.35rem;
+  --mobile-board-space: calc((var(--space-1) + var(--space-2)) / 2);
+  --step-header-text-size: 1.05rem;
 
   --shadow-soft: 0 8px 20px rgb(40 20 5 / 35%);
   --shadow-edge: 0 5px 0 var(--ink);
@@ -74,10 +84,7 @@ button {
 
 .game-main {
   min-height: 0;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-2);
-  align-items: stretch;
+  min-width: 0;
 }
 
 /* HUD */
@@ -87,44 +94,10 @@ button {
   gap: var(--space-2);
 }
 
-.game-title-plate {
-  flex: 0 0 auto;
-  padding: 0.35rem 1rem;
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--cream);
-  text-shadow: 0 2px 0 var(--ink);
-  background: linear-gradient(var(--wood-light), var(--wood-mid));
-  border: 3px solid var(--ink);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-edge);
-}
-
-.progress-track {
-  position: relative;
+.game-hud .game-progress-bar {
+  min-width: 0;
   flex: 1;
-  height: 1.6rem;
-  overflow: hidden;
-  background: var(--wood-dark);
-  border: 3px solid var(--ink);
-  border-radius: 999px;
-}
-
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(var(--green), var(--green-deep));
-  transition: width 0.3s ease;
-}
-
-.progress-label {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--white);
-  text-shadow: 0 1px 0 var(--ink);
+  margin-inline: auto;
 }
 
 .music-toggle {
@@ -151,21 +124,17 @@ button {
   box-shadow: 0 2px 0 var(--ink);
 }
 
-/* Side tabs */
-/* Wide screens: tabs stacked beside the board. Narrow screens hide these and show the ribbon variant. */
-.side-tabs--column {
-  display: grid;
-  align-content: start;
-  gap: 0.6rem;
-}
-
-.side-tabs--ribbon {
-  display: none;
+/* Top-bar recipe / start-over actions */
+.side-tabs {
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  gap: var(--space-1);
 }
 
 .side-tab {
-  width: 3.9rem;
-  height: 3.9rem;
+  width: 2.75rem;
+  height: 2.75rem;
   display: grid;
   place-items: center;
   padding: 0;
@@ -177,8 +146,8 @@ button {
 }
 
 .side-tab svg {
-  width: 1.9rem;
-  height: 1.9rem;
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .side-tab:active {
@@ -188,7 +157,7 @@ button {
 
 /* Board */
 .recipe-board {
-  /* Size to content so the board ends right under the Perform button instead of stretching to the layout row */
+  /* Size to content so the board does not stretch into the counter area. */
   align-self: start;
   min-width: 0;
   min-height: 0;
@@ -210,17 +179,11 @@ button {
   border-bottom: 4px solid var(--ink);
 }
 
-/* Board bar: side tabs on the left (narrow screens only), title centered in the middle column.
-   Scoped to the board so dialog titles keep the plain bar. */
 .recipe-board > .ribbon {
-  display: grid;
-  grid-template-columns: 1fr minmax(0, auto) 1fr;
-  align-items: center;
-  gap: 0.5rem;
+  text-align: center;
 }
 
 .ribbon-title {
-  grid-column: 2;
   min-width: 0;
   margin: 0;
   text-align: center;
@@ -235,10 +198,10 @@ button {
 /* Fixed height so the steps and the details panel share one height; the step grid scrolls inside it */
 .board-body {
   flex: none;
-  height: 28rem;
+  height: var(--board-body-height);
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, var(--board-steps-width)) minmax(0, var(--board-detail-width));
   grid-template-rows: minmax(0, 1fr);
   gap: var(--space-2);
   padding: var(--space-2);
@@ -258,9 +221,10 @@ button {
   margin: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  /* Fit fewer cards on narrow boards, and grow cards to prevent a fourth column. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--step-card-min-width), calc((100% - (var(--step-grid-columns) - 1) * var(--step-grid-gap)) / var(--step-grid-columns)))), 1fr));
   align-content: start;
-  gap: 0.6rem;
+  gap: var(--step-grid-gap);
   /* Room for the number badges that hang off the card's top-left corner */
   padding: 0.6rem 0.6rem 1.5rem 0.6rem;
   overflow: auto;
@@ -345,14 +309,23 @@ button {
   flex-direction: column;
   gap: 0.6rem;
   overflow: auto;
-  /* Room inside the scroll box so the Perform button's bottom shadow is not clipped */
+  /* Room inside the scroll box for the value confirmation button's shadow. */
   padding-bottom: 0.5rem;
+}
+
+.step-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
 }
 
 .step-number {
   margin: 0;
+  font-size: var(--step-header-text-size);
   font-weight: 600;
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .step-bubble {
@@ -456,6 +429,7 @@ button {
   white-space: nowrap;
 }
 
+.gameplay-confirm-button,
 .perform-button {
   margin-top: auto;
   padding: 0.75rem 1rem;
@@ -468,6 +442,7 @@ button {
   box-shadow: 0 6px 0 var(--green-deep);
 }
 
+.gameplay-confirm-button:active,
 .perform-button:active {
   transform: translateY(4px);
   box-shadow: 0 2px 0 var(--green-deep);
@@ -712,46 +687,33 @@ button {
   border-radius: var(--radius-md);
 }
 
-/* Tablet and phone layout (700px and below): one trigger for all of it. The side tabs move into the recipe ribbon,
-   the steps flow in two sideways-scrolling rows, and the details stack under the steps. */
+/* Tablet and phone layout (700px and below): compact ribbon, one sideways-scrolling step row,
+   and details stacked under the steps. */
 @media (max-width: 700px) {
-  .game-main {
-    grid-template-columns: minmax(0, 1fr);
+  .game-layout {
+    padding: var(--space-1);
+    gap: var(--space-1);
   }
 
-  .side-tabs--column {
-    display: none;
-  }
-
-  .side-tabs--ribbon {
-    grid-column: 1;
-    justify-self: start;
-    display: flex;
-    gap: 0.35rem;
-  }
-
-  .side-tabs--ribbon .side-tab {
-    width: 2rem;
-    height: 2rem;
+  .side-tab {
+    width: var(--mobile-tab-size);
+    height: var(--mobile-tab-size);
     border-width: 2px;
     border-radius: var(--radius-sm);
     box-shadow: 0 3px 0 var(--ink);
   }
 
-  .side-tabs--ribbon .side-tab svg {
+  .side-tab svg {
     width: 1rem;
     height: 1rem;
   }
 
-  .side-tabs--ribbon .side-tab:active {
+  .side-tab:active {
     transform: translateY(2px);
     box-shadow: 0 1px 0 var(--ink);
   }
 
-  /* Both side columns get the same fixed width (room for the three tabs), so the title stays centered */
   .recipe-board > .ribbon {
-    --ribbon-tabs-width: 7rem;
-    grid-template-columns: var(--ribbon-tabs-width) minmax(0, 1fr) var(--ribbon-tabs-width);
     padding: 0.35rem 0.5rem;
   }
 
@@ -759,13 +721,13 @@ button {
     font-size: 1.1rem;
   }
 
-  /* Steps flow down at most two rows and scroll sideways. The fade and padding on the right show there is more. */
+  /* One compact row scrolls sideways; the fade and padding show there are more steps. */
   .step-grid {
     min-width: 0;
     grid-template-columns: none;
-    grid-template-rows: repeat(2, auto);
+    grid-template-rows: auto;
     grid-auto-flow: column;
-    grid-auto-columns: 6.5rem;
+    grid-auto-columns: var(--step-card-min-width);
     padding: 0.6rem 1.5rem 0.6rem 0.6rem;
     overflow-x: auto;
     overflow-y: hidden;
@@ -778,10 +740,12 @@ button {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
     height: auto;
+    padding: var(--mobile-board-space);
+    gap: var(--mobile-board-space);
   }
 
-  .game-title-plate {
-    font-size: 1rem;
+  .step-detail {
+    gap: var(--mobile-board-space);
   }
 
   /* Counter tray (GameIngredientsRow): compact chips and icons for the narrow layout */
@@ -803,5 +767,11 @@ button {
   .ingredient-tray .object-icon {
     width: 2.5rem;
     height: 2.5rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .step-detail-header {
+    --step-header-text-size: 0.95rem;
   }
 }

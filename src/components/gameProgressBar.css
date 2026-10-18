@@ -1,0 +1,85 @@
+:root {
+  --progress-height: 2.4rem;
+  --progress-max-width: 20rem;
+  --progress-hint-width: 18rem;
+  --progress-hint-border: 2px;
+  --progress-hint-padding: var(--space-1) var(--space-2);
+  --progress-border: 3px;
+  --progress-inset: 3px;
+  --progress-radius: 999px;
+  --progress-label-size: 0.9rem;
+  --progress-label-weight: 600;
+  --progress-shine: rgb(255 255 255 / 60%);
+  --progress-shadow: 0 3px 0 var(--wood-mid);
+  --progress-inner-shadow: inset 0 2px 0 var(--progress-shine);
+  --progress-label-shadow: 0 1px 0 var(--ink), 1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 -1px 0 var(--ink);
+  --progress-transition: 0.3s ease;
+}
+
+.game-progress-bar {
+  --progress-start: var(--green);
+  --progress-end: var(--green-deep);
+  position: relative;
+  width: 100%;
+  max-width: var(--progress-max-width);
+  height: var(--progress-height);
+  flex-shrink: 0;
+  background: var(--cream);
+  border: var(--progress-border) solid var(--ink);
+  border-radius: var(--progress-radius);
+  box-shadow: var(--progress-shadow);
+}
+
+.game-progress-track {
+  position: absolute;
+  inset: var(--progress-inset);
+  overflow: hidden;
+  background: var(--wood-mid);
+  border-radius: inherit;
+}
+
+.game-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(var(--progress-start), var(--progress-end));
+  box-shadow: var(--progress-inner-shadow);
+  transition: width var(--progress-transition);
+}
+
+.game-progress-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--white);
+  font-size: var(--progress-label-size);
+  font-weight: var(--progress-label-weight);
+  text-shadow: var(--progress-label-shadow);
+  white-space: nowrap;
+}
+
+/* Wait instructions keep their pill shape while the fill shows elapsed time. */
+.game-progress-bar--hint {
+  display: grid;
+  align-items: center;
+  width: fit-content;
+  max-width: min(100%, var(--progress-hint-width));
+  height: auto;
+  min-height: var(--progress-height);
+  background: var(--wood-mid);
+  border-width: var(--progress-hint-border);
+  box-shadow: none;
+}
+
+.game-progress-bar--hint .game-progress-track {
+  inset: 0;
+}
+
+.game-progress-bar--hint .game-progress-label {
+  position: relative;
+  inset: auto;
+  padding: var(--progress-hint-padding);
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

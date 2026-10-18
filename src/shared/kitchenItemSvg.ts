@@ -19,6 +19,8 @@ export const ITEM_SLOTS: Partial<Record<KitchenItemId, ItemSlot>> = {
   blender: { x: 40, y: 54, width: 40, height: 34 },
   glassCup: { x: 38, y: 37, width: 44, height: 57 },
   plate: { x: 25, y: 35, width: 70, height: 50 },
+  strainer: { x: 24, y: 42, width: 44, height: 36 },
+  cuttingBoard: { x: 26, y: 42, width: 68, height: 28 },
 };
 
 /**
@@ -34,6 +36,7 @@ export const LIQUID_AREAS: Partial<Record<KitchenItemId, ItemSlot>> = {
   pitcher: { x: 30, y: 56, width: 60, height: 48 },
   glassCup: { x: 32, y: 30, width: 56, height: 70 },
   plate: { x: 24, y: 36, width: 72, height: 48 },
+  strainer: { x: 20, y: 38, width: 52, height: 44 },
 };
 
 // The contents group holds the container's silhouette (its shapes are only used as a clip). It has no nested <g>,

@@ -39,7 +39,7 @@ Optional `interaction` overrides the default from the action registry.
 
 Supported `action.type` values: `cut`, `crack`, `transfer`, `mix`, `measure`, `heat`, `melt`, `cook`, `squeeze`.
 
-`melt` and `cook` require `minutes` (real-world); in-game wait seconds are computed at plan time via `REAL_TO_GAME_TIME` in `src/shared/recipeConstants.ts`.
+`melt` and `cook` require `minutes` (real-world); in-game wait seconds are computed at plan time via `REAL_TO_GAME_TIME` in `src/shared/recipeConstants.ts`. The speech bubble appends `(minutes mins)` for those steps via `stepDescriptionForDisplay` in `src/stepDescription.ts`. Transfer steps (including compiler-generated mix prelude adds) append `(value unit)` from the source ingredient’s `amount` in the step’s `before` world.
 
 `cook` also fades every other liquid in the same container (for example melted butter in the pan) by setting its `opacity` to `ACTION_DEFAULTS.cookLiquidOpacity` (0.5). The liquid stays in the world and still takes its share of the container, but it is drawn faded.
 
@@ -47,7 +47,7 @@ Supported `action.type` values: `cut`, `crack`, `transfer`, `mix`, `measure`, `h
 
 A recipe has two lists:
 
-- `ingredients`: each has `id`, `label`, an `emoji` depicting the ingredient, and optional `form`, `state`, `amount`, `color`, `properties`. `state` can be `whole`, `chopped`, `diced`, `cooked`, `melted`, etc.
+- `ingredients`: each has `id`, `label`, an `emoji` depicting the ingredient, required `color`, required `amount` (`value` + `unit`), and optional `form`, `state`, `properties`. `state` can be `whole`, `chopped`, `diced`, `cooked`, `melted`, etc.
 - `tools`: each is `{ "id": "<unique in this recipe>", "assetId": "<kitchen item id>" }`.
   - `id` is the name the steps use, such as `bowl` or `bowl2`. Two tools can share an `assetId` as long as their ids differ.
 - `assetId` must be one of the ids in `KITCHEN_ITEMS` (`src/shared/kitchenItemCatalog.ts`). It sets the tool's label and the SVG the UI draws.

@@ -294,7 +294,7 @@ export const recipeIngredientSchema = v.object({
   color: hexColorSchema,
   form: v.optional(ingredientFormSchema),
   state: v.optional(ingredientStateSchema),
-  amount: v.optional(amountSchema),
+  amount: amountSchema,
   properties: v.optional(v.record(v.string(), v.union([v.number(), v.string()]))),
 });
 

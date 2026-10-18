@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import * as GameplaySession from '../gameplaySession.ts';
 import { focusedIdsOf } from '../recipeStepVisuals.ts';
 import type { GameplaySession as GameplaySessionState, RecipeProgram, SavedRecipe } from '../shared/types.ts';
+import { text } from '../text/messages.ts';
 import { GameBoard } from './GameBoard.tsx';
 import { GameBoardDetailsPanel } from './GameBoardDetailsPanel.tsx';
 import { GameBoardRecipeSteps } from './GameBoardRecipeSteps.tsx';
@@ -11,7 +12,6 @@ import { GameBackground } from './GameBackground.tsx';
 import { GameMusic, type GameMusicHandle } from './GameMusic.tsx';
 import { RecipeCompleteDialog } from './RecipeCompleteDialog.tsx';
 import { SavedRecipesDialog } from "./SavedRecipesDialog.tsx";
-import { SideTabs } from './SideTabs.tsx';
 
 type GameScreenProps = {
   program: RecipeProgram | null;
@@ -31,7 +31,7 @@ type GameScreenProps = {
   onStartOver: () => void;
 };
 
-/** Layout only: composes the top bar, side tabs, board, ingredients row, and dialogs. Holds no game state. */
+/** Layout only: composes the top bar, board, ingredients row, and dialogs. Holds no game state. */
 export function GameScreen({
   program,
   gameplaySession,
@@ -55,10 +55,6 @@ export function GameScreen({
   const completedSteps = program ? Math.min(gameplaySession.index, totalSteps) : 0;
   const interaction = program ? GameplaySession.currentInteraction(program, gameplaySession) : null;
   const counterItems = program ? GameplaySession.currentWorld(program, gameplaySession) : [];
-  const tabActions = {
-    onOpenRecipes,
-    onStartOver,
-  };
 
   return (
     <div
@@ -76,13 +72,13 @@ export function GameScreen({
           totalSteps={totalSteps}
           musicMuted={musicMuted}
           onToggleMusicMuted={() => setMusicMuted(previous => !previous)}
+          onOpenRecipes={onOpenRecipes}
+          onStartOver={onStartOver}
         />
 
         <div className="game-main">
-          <SideTabs variant="column" {...tabActions} />
-
           {program ? (
-            <GameBoard title={program.recipe.title} toolbar={<SideTabs variant="ribbon" {...tabActions} />}>
+            <GameBoard title={program.recipe.title}>
               <GameBoardRecipeSteps program={program} currentIndex={gameplaySession.index} />
               <GameBoardDetailsPanel
                 program={program}
@@ -92,13 +88,13 @@ export function GameScreen({
               />
             </GameBoard>
           ) : (
-            <GameBoard title="Kitchen" toolbar={<SideTabs variant="ribbon" {...tabActions} />}>
+            <GameBoard title={text('kitchen')}>
               <p className="board-empty">
                 {!loaded
-                  ? 'Loading recipes…'
+                  ? text('loadingRecipes')
                   : recipes.length === 0
-                    ? 'No saved recipes yet. Ask the assistant to create one.'
-                    : 'Pick a recipe from the side tabs.'}
+                    ? text('noRecipes')
+                    : text('pickRecipe')}
               </p>
             </GameBoard>
           )}

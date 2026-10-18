@@ -10,6 +10,10 @@ export function isMockRequested(): boolean {
 }
 
 export async function loadMockRecipes(): Promise<RecipeListResult> {
-  const data: unknown = (await import('../data/recipes.json')).default;
+  const response = await fetch('/data/recipes.json');
+  if (!response.ok) {
+    throw new Error(`Could not load mock recipes: ${response.status}`);
+  }
+  const data: unknown = await response.json();
   return parseRecipeListResult(data);
 }

@@ -1,23 +1,11 @@
-import {
-  RECIPE_ACTION,
-  RECIPE_INTERACTION,
-  type CompiledRecipeStep,
-  type RecipeInteraction,
-} from '../shared/types.ts';
+import { RECIPE_INTERACTION, type RecipeInteraction } from '../shared/types.ts';
+import { text } from '../text/messages.ts';
 
 type GameBoardDetailsHintProps = {
   hint: string;
   interaction: RecipeInteraction;
   currentCount: number;
 };
-
-export function stepDescriptionForDisplay(step: CompiledRecipeStep): string {
-  const { action } = step;
-  if (action.type !== RECIPE_ACTION.melt && action.type !== RECIPE_ACTION.cook) {
-    return step.description;
-  }
-  return `${step.description} (${action.minutes} mins)`;
-}
 
 function repeatTotalOf(interaction: RecipeInteraction): number | undefined {
   switch (interaction.type) {
@@ -42,7 +30,7 @@ export function GameBoardDetailsHint({
       <p className="step-pill">{hint}</p>
       {repeatTotal !== undefined && repeatTotal > 1 && (
         <span className="step-count-badge">
-          {currentCount}/{repeatTotal}
+          {text('repeatProgress', { count: currentCount, total: repeatTotal })}
         </span>
       )}
     </div>
