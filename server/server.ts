@@ -5,7 +5,7 @@ import { registerListRecipesTool } from './tools/list-recipes.ts';
 
 export function createServer(): McpServer {
   const server = new McpServer({
-    name: 'Cooking game',
+    name: 'MCP Kitchen',
     version: '1.0.0',
   });
 

@@ -13,7 +13,7 @@ import { parseRecipeListResult as parseRecipeListContent, type RecipeListResult 
  * local files; saved recipes arrive as tool results or through `list-recipes`.
  */
 
-const mcpApp = new App({ name: 'Cooking game', version: '1.0.0' });
+const mcpApp = new App({ name: 'MCP Kitchen', version: '1.0.0' });
 
 export type McpHostHandlers = {
   onRecipesFromTool: (result: RecipeListResult) => void;

@@ -1,8 +1,8 @@
-# Cooking Game
+# MCP Kitchen
 
 A small cooking game that runs inside an MCP-capable chat client: ask for a recipe, and play it step by step.
 
-Cooking Game is an MCP App (built on `@modelcontextprotocol/ext-apps`). The server exposes tools for saving recipes plus a React game UI that the host renders next to the conversation. A model writes a recipe as structured JSON, the server validates and saves it, and the game turns it into a playable lesson: emoji ingredients, built-in SVG kitchen tools, and a step board you advance with a Perform button.
+MCP Kitchen is an MCP App (built on `@modelcontextprotocol/ext-apps`). The server exposes tools for saving recipes plus a React game UI that the host renders next to the conversation. A model writes a recipe as structured JSON, the server validates and saves it, and the game turns it into a playable lesson: emoji ingredients, built-in SVG kitchen tools, and a step board you advance with a Perform button.
 
 ## Features
 
@@ -53,8 +53,8 @@ Documentation/       feature notes (see below)
 Requires Node.js and npm.
 
 ```sh
-git clone https://github.com/YousefShams/cooking-game.git
-cd cooking-game
+git clone https://github.com/YousefShams/mcp-kitchen.git
+cd mcp-kitchen
 npm install
 npm run build
 npm start

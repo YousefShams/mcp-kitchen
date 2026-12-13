@@ -13,7 +13,7 @@ const bundledGameHtml = new URL('../../dist/index.html', import.meta.url);
 export function registerGameUiResource(server: McpServer): void {
   registerAppResource(
     server,
-    'cooking-game',
+    'mcp-kitchen',
     gameUiResourceUri,
     { mimeType: RESOURCE_MIME_TYPE },
     async () => ({
