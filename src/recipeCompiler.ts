@@ -77,6 +77,13 @@ function applyMerge(world: RecipeObject[], effect: Record<string, unknown>): voi
   world.splice(0, world.length, ...next);
 }
 
+function applyRemove(world: RecipeObject[], effect: Record<string, unknown>): void {
+  const id = effect[RECIPE_EFFECT.object];
+  const index = world.findIndex(object => object.id === id);
+  if (index === -1) throw new Error(`Unknown object: ${String(id)}`);
+  world.splice(index, 1);
+}
+
 /** Runs a step's effect list on a cloned world, in order. */
 function applyRecipeEffects(before: RecipeObject[], effects: RecipeEffect[]): RecipeObject[] {
   const world = structuredClone(before);
@@ -90,6 +97,9 @@ function applyRecipeEffects(before: RecipeObject[], effects: RecipeEffect[]): Re
         break;
       case RECIPE_EFFECT_OP.merge:
         applyMerge(world, effect);
+        break;
+      case RECIPE_EFFECT_OP.remove:
+        applyRemove(world, effect);
         break;
     }
   }

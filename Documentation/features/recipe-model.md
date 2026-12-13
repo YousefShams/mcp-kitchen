@@ -41,7 +41,9 @@ Supported `action.type` values: `cut`, `crack`, `transfer`, `mix`, `measure`, `h
 
 `melt` and `cook` require `minutes` (real-world); in-game wait seconds are computed at plan time via `REAL_TO_GAME_TIME` in `src/shared/recipeConstants.ts`. The speech bubble appends `(minutes mins)` for those steps via `stepDescriptionForDisplay` in `src/stepDescription.ts`. Transfer steps (including compiler-generated mix prelude adds) append `(value unit)` from the source ingredient’s `amount` in the step’s `before` world.
 
-`cook` also fades every other liquid in the same container (for example melted butter in the pan) by setting its `opacity` to `ACTION_DEFAULTS.cookLiquidOpacity` (0.5). The liquid stays in the world and still takes its share of the container, but it is drawn faded.
+For `heat`, the hint above Perform uses **Cool** when `target` is below the midpoint of `min`–`max`, and **Heat** otherwise (`isCoolingTarget` in `src/stepHint.ts`).
+
+When `cook` runs on an ingredient that has `location` set, every **other** ingredient in that container is **removed** from the world (for example crust mix left in the pan when the batter bakes). Only the cooked source remains in the container, then its fields update from `action.result`.
 
 ## Ingredients and tools
 

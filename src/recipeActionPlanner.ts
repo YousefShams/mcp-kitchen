@@ -258,7 +258,14 @@ function planHeat(action: HeatAction, world: RecipeObject[]): ResolvedAction {
       unit: action.unit ?? '',
       labels: action.labels,
     },
-    hint: heatHint(nameIn(action.subject, world), setting, heatLevel(action.target, action.min, action.max)),
+    hint: heatHint(
+      nameIn(action.subject, world),
+      setting,
+      heatLevel(action.target, action.min, action.max),
+      action.target,
+      action.min,
+      action.max,
+    ),
   };
 }
 
@@ -290,19 +297,19 @@ function planMelt(action: MeltAction, world: RecipeObject[]): ResolvedAction {
 
 function planCook(action: CookAction, world: RecipeObject[]): ResolvedAction {
   const source = getObject(world, action.source);
-  // Other liquids in the same container are cooked too, so they are drawn faded.
-  const liquidsInside = world.filter(
-    object =>
-      object.id !== source.id &&
-      object.form === INGREDIENT_FORM.liquid &&
-      source.location !== undefined &&
-      object.location === source.location,
-  );
-  const effects: RecipeEffect[] = liquidsInside.map(liquid => ({
-    op: RECIPE_EFFECT_OP.change,
-    object: liquid.id,
-    values: { opacity: ACTION_DEFAULTS.cookLiquidOpacity },
-  }));
+  const effects: RecipeEffect[] = [];
+  const containerId = source.location;
+  if (containerId !== undefined) {
+    for (const object of world) {
+      if (
+        object.kind === OBJECT_KIND.ingredient &&
+        object.id !== source.id &&
+        object.location === containerId
+      ) {
+        effects.push({ op: RECIPE_EFFECT_OP.remove, object: object.id });
+      }
+    }
+  }
   effects.push({
     op: RECIPE_EFFECT_OP.change,
     object: action.source,

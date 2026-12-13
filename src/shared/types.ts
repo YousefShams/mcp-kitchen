@@ -48,6 +48,7 @@ export const RECIPE_EFFECT_OP = {
   move: 'move',
   change: 'change',
   merge: 'merge',
+  remove: 'remove',
 } as const;
 
 /** Property names on step `effects[]` entries in recipe JSON. */
@@ -203,6 +204,10 @@ export const effectSchema = v.variant('op', [
     op: v.literal(RECIPE_EFFECT_OP.merge),
     objects: v.pipe(v.array(v.string()), v.minLength(1)),
     output: mergeEffectOutputSchema,
+  }),
+  v.object({
+    op: v.literal(RECIPE_EFFECT_OP.remove),
+    object: v.string(),
   }),
 ]);
 

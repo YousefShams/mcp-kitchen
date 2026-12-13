@@ -17,10 +17,12 @@ const mcpApp = new App({ name: 'Cooking game', version: '1.0.0' });
 
 export type McpHostHandlers = {
   onRecipesFromTool: (result: RecipeListResult) => void;
+  /** Host opened the UI for `create-recipe` (before arguments or save finish). */
+  onCreateRecipePending?: () => void;
   /** Fired when the host streams `create-recipe` arguments before the tool finishes. */
   onCreateRecipeInput?: (recipe: Record<string, unknown>) => void;
   onToolFailed: () => void;
-  onConnected: () => void;
+  onConnected: (hostContext: McpUiHostContext | undefined) => void;
   onConnectFailed: () => void;
 };
 
@@ -32,7 +34,9 @@ export function connectMcpHost(handlers: McpHostHandlers): void {
 
   mcpApp.ontoolinput = (params) => {
     const toolName = mcpApp.getHostContext()?.toolInfo?.tool.name;
-    if (toolName === createRecipeToolName && params.arguments) {
+    if (toolName !== createRecipeToolName) return;
+    handlers.onCreateRecipePending?.();
+    if (params.arguments) {
       handlers.onCreateRecipeInput?.(params.arguments);
     }
   };
@@ -47,12 +51,15 @@ export function connectMcpHost(handlers: McpHostHandlers): void {
 
   mcpApp.onhostcontextchanged = (ctx) => {
     applyHostAppearance(ctx);
+    notifyCreateRecipePending(ctx, handlers);
   };
 
   connection = mcpApp.connect().then(
     () => {
-      applyHostAppearance(mcpApp.getHostContext());
-      handlers.onConnected();
+      const ctx = mcpApp.getHostContext();
+      applyHostAppearance(ctx);
+      notifyCreateRecipePending(ctx, handlers);
+      handlers.onConnected(ctx);
     },
     () => {
       connection = null;
@@ -65,6 +72,12 @@ export async function listRecipesFromServer(): Promise<RecipeListResult> {
   return parseRecipeListResult(
     await mcpApp.callServerTool({ name: listRecipesToolName, arguments: {} }),
   );
+}
+
+function notifyCreateRecipePending(ctx: McpUiHostContext | undefined, handlers: McpHostHandlers): void {
+  if (ctx?.toolInfo?.tool.name === createRecipeToolName) {
+    handlers.onCreateRecipePending?.();
+  }
 }
 
 function applyHostAppearance(ctx: McpUiHostContext | undefined) {

@@ -14,6 +14,7 @@ export function App() {
       gameplaySession={cookbook.gameplaySession}
       done={cookbook.done}
       loaded={cookbook.loaded}
+      creatingRecipe={cookbook.creatingRecipe}
       recipes={cookbook.recipes}
       highlightedId={cookbook.highlightedId}
       selectedId={cookbook.selectedId}

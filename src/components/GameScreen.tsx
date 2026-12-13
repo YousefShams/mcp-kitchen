@@ -18,6 +18,7 @@ type GameScreenProps = {
   gameplaySession: GameplaySessionState;
   done: boolean;
   loaded: boolean;
+  creatingRecipe: boolean;
   recipes: SavedRecipe[];
   highlightedId: string | null;
   selectedId: string | null;
@@ -37,6 +38,7 @@ export function GameScreen({
   gameplaySession,
   done,
   loaded,
+  creatingRecipe,
   recipes,
   highlightedId,
   selectedId,
@@ -90,11 +92,13 @@ export function GameScreen({
           ) : (
             <GameBoard title={text('kitchen')}>
               <p className="board-empty">
-                {!loaded
-                  ? text('loadingRecipes')
-                  : recipes.length === 0
-                    ? text('noRecipes')
-                    : text('pickRecipe')}
+                {creatingRecipe
+                  ? text('creatingRecipe')
+                  : !loaded
+                    ? text('loadingRecipes')
+                    : recipes.length === 0
+                      ? text('noRecipes')
+                      : text('pickRecipe')}
               </p>
             </GameBoard>
           )}

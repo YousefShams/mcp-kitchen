@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as GameplaySession from './gameplaySession.ts';
 import { connectMcpHost, listRecipesFromServer } from './mcpHost.ts';
+import { createRecipeToolName } from './shared/constants.ts';
 import { compileRecipe } from './recipeCompiler.ts';
 import { isMockRequested, loadMockRecipes } from './mockRecipes.ts';
 import type { GameplaySession as GameplaySessionState, Recipe, RecipeProgram, SavedRecipe } from './shared/types.ts';
@@ -18,6 +19,7 @@ export function useCookbook() {
   const [gameplaySession, setGameplaySession] = useState<GameplaySessionState>(() => GameplaySession.createGameplaySession());
   const [recipesOpen, setRecipesOpen] = useState(false);
   const [draftRecipe, setDraftRecipe] = useState<Recipe | null>(null);
+  const [creatingRecipe, setCreatingRecipe] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -53,17 +55,23 @@ export function useCookbook() {
         setLoaded(true);
         setLoadError(null);
         if (result.savedRecipeId) {
+          setCreatingRecipe(false);
           setDraftRecipe(null);
           setSelectedId(result.savedRecipeId);
           setGameplaySession(GameplaySession.createGameplaySession());
           setRecipesOpen(false);
         } else {
+          setCreatingRecipe(false);
           setRecipesOpen(true);
         }
+      },
+      onCreateRecipePending: () => {
+        setCreatingRecipe(true);
       },
       onCreateRecipeInput: (input) => {
         const compiled = compileRecipe(input);
         if (!compiled.ok) return;
+        setCreatingRecipe(false);
         setDraftRecipe(compiled.program.recipe);
         setSelectedId(null);
         setGameplaySession(GameplaySession.createGameplaySession());
@@ -71,10 +79,16 @@ export function useCookbook() {
         setLoadError(null);
       },
       onToolFailed: () => {
+        setCreatingRecipe(false);
         setLoaded(true);
         setLoadError('Could not show recipes from the last tool result.');
       },
-      onConnected: () => {
+      onConnected: (hostContext) => {
+        const creating = hostContext?.toolInfo?.tool.name === createRecipeToolName;
+        if (creating) {
+          setCreatingRecipe(true);
+          return;
+        }
         void refresh();
       },
       onConnectFailed: () => {
@@ -133,6 +147,7 @@ export function useCookbook() {
     gameplaySession,
     done,
     recipesOpen,
+    creatingRecipe,
     loadError: loadError ?? compileError,
     openRecipes: () => setRecipesOpen(true),
     closeRecipes: () => setRecipesOpen(false),

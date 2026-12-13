@@ -42,9 +42,23 @@ export function heatLevel(value: number, min: number, max: number): string | und
   return HEAT_LEVELS[band];
 }
 
-export function heatHint(name: string, setting: string, level: string | undefined): string {
-  if (!level) return `Heat the ${name} to ${setting.toLowerCase()}.`;
-  return `Heat the ${name} to ${level}. '${setting.toLowerCase()}'`;
+/** True when the slider target is on the cold side of the range (for example chill in the fridge). */
+export function isCoolingTarget(target: number, min: number, max: number): boolean {
+  if (max <= min) return false;
+  return target < (min + max) / 2;
+}
+
+export function heatHint(
+  name: string,
+  setting: string,
+  level: string | undefined,
+  target: number,
+  min: number,
+  max: number,
+): string {
+  const verb = isCoolingTarget(target, min, max) ? 'Cool' : 'Heat';
+  if (!level) return `${verb} the ${name} to ${setting.toLowerCase()}.`;
+  return `${verb} the ${name} to ${level}. '${setting.toLowerCase()}'`;
 }
 
 export function waitHint(name: string, verb: 'melt' | 'cook' | undefined): string {
